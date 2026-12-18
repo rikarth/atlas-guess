@@ -1,0 +1,283 @@
+import defaultCountries from './countries.json' with { type: 'json' };
+import {
+  calculateDistanceKm,
+  calculateProximityPercentage,
+  calculateRelativePosition,
+  formatDistance,
+} from './geo.js';
+import type {
+  Country,
+  CountryGuesserOptions,
+  DistanceUnit,
+  GameEventListener,
+  GameEventMap,
+  GameEventType,
+  GameStatus,
+  GuessEventPayload,
+  GuessResult,
+  LoseEventPayload,
+  WinEventPayload,
+} from './types.js';
+
+function normalizeKey(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+export class CountryGuesser {
+  private readonly countries: Country[];
+  private readonly lookupMap: Map<string, Country>;
+  private readonly targetCountry: Country;
+  private readonly maxGuessTries: number | null;
+  private unit: DistanceUnit;
+  private status: GameStatus = 'playing';
+  private attempts: GuessResult[] = [];
+  private listeners: {
+    [K in GameEventType]: Set<GameEventListener<K>>;
+  } = {
+    guess: new Set(),
+    win: new Set(),
+    lose: new Set(),
+  };
+
+  constructor(options: CountryGuesserOptions = {}) {
+    const dataset = options.countries ?? (defaultCountries as Country[]);
+    if (!Array.isArray(dataset) || dataset.length === 0) {
+      throw new Error('CountryGuesser requires a non-empty countries array.');
+    }
+
+    this.countries = dataset.map((country) => ({ ...country }));
+    this.lookupMap = new Map<string, Country>();
+
+    for (const country of this.countries) {
+      this.lookupMap.set(normalizeKey(country.code), country);
+      this.lookupMap.set(normalizeKey(country.name), country);
+      if (country.aliases) {
+        for (const alias of country.aliases) {
+          this.lookupMap.set(normalizeKey(alias), country);
+        }
+      }
+    }
+
+    if (options.maxGuessTries !== undefined && options.maxGuessTries !== null) {
+      if (!Number.isInteger(options.maxGuessTries) || options.maxGuessTries < 1) {
+        throw new Error('maxGuessTries must be a positive integer when specified.');
+      }
+      this.maxGuessTries = options.maxGuessTries;
+    } else {
+      this.maxGuessTries = null;
+    }
+
+    this.unit = options.unit ?? 'km';
+    if (this.unit !== 'km' && this.unit !== 'miles') {
+      throw new Error("unit must be either 'km' or 'miles'.");
+    }
+
+    if (options.targetCountry && options.targetCountry.trim().length > 0) {
+      const matched = this.findCountry(options.targetCountry);
+      if (!matched) {
+        throw new Error(
+          `Target country "${options.targetCountry}" was not found in the countries dataset.`,
+        );
+      }
+      this.targetCountry = matched;
+    } else {
+      const randomIndex = Math.floor(Math.random() * this.countries.length);
+      this.targetCountry = this.countries[randomIndex];
+    }
+  }
+
+  /**
+   * Submits a country/nation guess, calculates distance, relative direction, and proximity,
+   * updates game status, and emits 'guess' (plus 'win' or 'lose' if terminal).
+   */
+  public guess(guessCountryInput: string): GuessResult {
+    if (this.status === 'won') {
+      throw new Error('This round is already won. Create a new CountryGuesser instance to play again.');
+    }
+    if (this.status === 'lost') {
+      throw new Error(
+        `Maximum guess tries (${this.maxGuessTries}) reached. You lost and cannot retry this round.`,
+      );
+    }
+
+    if (!guessCountryInput || guessCountryInput.trim().length === 0) {
+      throw new Error('guessCountry must be a non-empty country or nation name/code.');
+    }
+
+    const guessedCountry = this.findCountry(guessCountryInput);
+    if (!guessedCountry) {
+      throw new Error(`Country "${guessCountryInput}" was not found in the countries dataset.`);
+    }
+
+    const isCorrect = guessedCountry.code === this.targetCountry.code;
+    const distanceKm = isCorrect
+      ? 0
+      : calculateDistanceKm(
+          guessedCountry.latitude,
+          guessedCountry.longitude,
+          this.targetCountry.latitude,
+          this.targetCountry.longitude,
+        );
+
+    const distance = formatDistance(distanceKm, this.unit);
+    const relativePosition = calculateRelativePosition(guessedCountry, this.targetCountry);
+    const proximityPercentage = calculateProximityPercentage(distanceKm, isCorrect);
+    const guessNumber = this.attempts.length + 1;
+
+    if (isCorrect) {
+      this.status = 'won';
+    } else if (this.maxGuessTries !== null && guessNumber >= this.maxGuessTries) {
+      this.status = 'lost';
+    }
+
+    const remainingTries =
+      this.maxGuessTries === null ? null : Math.max(0, this.maxGuessTries - guessNumber);
+
+    const timestamp = new Date().toISOString();
+
+    const result: GuessResult = {
+      guessNumber,
+      guessedCountry,
+      isCorrect,
+      distance,
+      unit: this.unit,
+      relativePosition,
+      proximityPercentage,
+      remainingTries,
+      status: this.status,
+      timestamp,
+    };
+
+    this.attempts.push(result);
+
+    const guessPayload: GuessEventPayload = {
+      type: 'guess',
+      result,
+      attempts: this.getAttempts(),
+      status: this.status,
+    };
+    this.emit('guess', guessPayload);
+
+    if (this.status === 'won') {
+      const winPayload: WinEventPayload = {
+        type: 'win',
+        targetCountry: { ...this.targetCountry },
+        winningGuess: result,
+        totalTries: this.attempts.length,
+        attempts: this.getAttempts(),
+        timestamp,
+      };
+      this.emit('win', winPayload);
+    } else if (this.status === 'lost' && this.maxGuessTries !== null) {
+      const losePayload: LoseEventPayload = {
+        type: 'lose',
+        targetCountry: { ...this.targetCountry },
+        finalGuess: result,
+        totalTries: this.attempts.length,
+        maxGuessTries: this.maxGuessTries,
+        attempts: this.getAttempts(),
+        timestamp,
+      };
+      this.emit('lose', losePayload);
+    }
+
+    return result;
+  }
+
+  /**
+   * Registers an event listener for 'guess', 'win', or 'lose'.
+   * Returns an unsubscribe function.
+   */
+  public on<K extends GameEventType>(event: K, listener: GameEventListener<K>): () => void {
+    this.listeners[event].add(listener);
+    return () => this.off(event, listener);
+  }
+
+  /**
+   * Registers a one-time event listener for 'guess', 'win', or 'lose'.
+   */
+  public once<K extends GameEventType>(event: K, listener: GameEventListener<K>): () => void {
+    const wrapper: GameEventListener<K> = (payload) => {
+      this.off(event, wrapper);
+      listener(payload);
+    };
+    return this.on(event, wrapper);
+  }
+
+  /**
+   * Removes an event listener.
+   */
+  public off<K extends GameEventType>(event: K, listener: GameEventListener<K>): void {
+    this.listeners[event].delete(listener);
+  }
+
+  private emit<K extends GameEventType>(event: K, payload: GameEventMap[K]): void {
+    for (const listener of this.listeners[event]) {
+      listener(payload);
+    }
+  }
+
+  public setUnit(unit: DistanceUnit): void {
+    if (unit !== 'km' && unit !== 'miles') {
+      throw new Error("unit must be either 'km' or 'miles'.");
+    }
+    this.unit = unit;
+  }
+
+  public getUnit(): DistanceUnit {
+    return this.unit;
+  }
+
+  public getStatus(): GameStatus {
+    return this.status;
+  }
+
+  public getAttempts(): GuessResult[] {
+    return [...this.attempts];
+  }
+
+  public getMaxGuessTries(): number | null {
+    return this.maxGuessTries;
+  }
+
+  public getRemainingTries(): number | null {
+    if (this.maxGuessTries === null) {
+      return null;
+    }
+    return Math.max(0, this.maxGuessTries - this.attempts.length);
+  }
+
+  public getTargetCountry(): Country {
+    return { ...this.targetCountry };
+  }
+
+  public getCountries(): Country[] {
+    return this.countries.map((country) => ({ ...country }));
+  }
+
+  public findCountry(query: string): Country | undefined {
+    const normalized = normalizeKey(query);
+    return this.lookupMap.get(normalized);
+  }
+
+  public searchCountries(query: string): Country[] {
+    const normalized = normalizeKey(query);
+    if (!normalized) {
+      return this.getCountries();
+    }
+
+    return this.countries.filter((country) => {
+      if (normalizeKey(country.name).includes(normalized)) return true;
+      if (normalizeKey(country.code).includes(normalized)) return true;
+      if (country.aliases?.some((alias) => normalizeKey(alias).includes(normalized))) {
+        return true;
+      }
+      return false;
+    });
+  }
+}

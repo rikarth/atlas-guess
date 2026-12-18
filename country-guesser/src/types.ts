@@ -1,0 +1,114 @@
+export type DistanceUnit = 'km' | 'miles';
+
+export type CardinalDirection =
+  | 'N'
+  | 'NE'
+  | 'E'
+  | 'SE'
+  | 'S'
+  | 'SW'
+  | 'W'
+  | 'NW';
+
+export type CardinalDirectionName =
+  | 'North'
+  | 'NorthEast'
+  | 'East'
+  | 'SouthEast'
+  | 'South'
+  | 'SouthWest'
+  | 'West'
+  | 'NorthWest';
+
+export type GameStatus = 'playing' | 'won' | 'lost';
+
+export interface Country {
+  code: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  continent: string;
+  aliases?: string[];
+  featured?: boolean;
+}
+
+export interface CountryGuesserOptions {
+  /**
+   * Optional target country name or ISO/nation code.
+   * If omitted, a random country/nation from the dataset is selected.
+   */
+  targetCountry?: string;
+  /**
+   * Optional maximum number of guess tries allowed.
+   * If omitted, the player can keep guessing until they find the right country.
+   */
+  maxGuessTries?: number;
+  /**
+   * Distance unit for calculations ('km' or 'miles'). Defaults to 'km'.
+   */
+  unit?: DistanceUnit;
+  /**
+   * Optional custom dataset of countries/nations. Defaults to the built-in countries.json.
+   */
+  countries?: Country[];
+}
+
+export interface RelativePosition {
+  /** Short compass code, e.g. 'NW', or null when exact match */
+  direction: CardinalDirection | null;
+  /** Full compass direction name, e.g. 'NorthWest', or null when exact match */
+  directionName: CardinalDirectionName | null;
+  /** Initial bearing in degrees (0-360, clockwise from North) from guessedCountry to targetCountry */
+  bearingDegrees: number | null;
+  /** Human-readable relative position description */
+  description: string;
+}
+
+export interface GuessResult {
+  guessNumber: number;
+  guessedCountry: Country;
+  isCorrect: boolean;
+  distance: number;
+  unit: DistanceUnit;
+  relativePosition: RelativePosition;
+  /** Proximity score from 0 (antipode) to 100 (exact match) */
+  proximityPercentage: number;
+  remainingTries: number | null;
+  status: GameStatus;
+  timestamp: string;
+}
+
+export interface GuessEventPayload {
+  type: 'guess';
+  result: GuessResult;
+  attempts: GuessResult[];
+  status: GameStatus;
+}
+
+export interface WinEventPayload {
+  type: 'win';
+  targetCountry: Country;
+  winningGuess: GuessResult;
+  totalTries: number;
+  attempts: GuessResult[];
+  timestamp: string;
+}
+
+export interface LoseEventPayload {
+  type: 'lose';
+  targetCountry: Country;
+  finalGuess: GuessResult;
+  totalTries: number;
+  maxGuessTries: number;
+  attempts: GuessResult[];
+  timestamp: string;
+}
+
+export type GameEventMap = {
+  guess: GuessEventPayload;
+  win: WinEventPayload;
+  lose: LoseEventPayload;
+};
+
+export type GameEventType = keyof GameEventMap;
+export type GameEventListener<K extends GameEventType> = (payload: GameEventMap[K]) => void;

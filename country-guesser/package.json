@@ -1,0 +1,40 @@
+{
+  "name": "country-guesser",
+  "version": "1.0.0",
+  "description": "A lightweight, zero-dependency TypeScript/JavaScript game engine for guessing countries and nations with distance, compass direction, proximity scoring, and event emission.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./countries.json": "./dist/countries.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.copyFileSync('src/countries.json','dist/countries.json');\"",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "country-guesser",
+    "geography-game",
+    "worldle",
+    "globle",
+    "haversine",
+    "countries",
+    "scotland",
+    "wales",
+    "catalonia",
+    "euskal-herria"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

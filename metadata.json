@@ -1,0 +1,6 @@
+{
+  "name": "AtlasGuess",
+  "description": "Interactive country and nation guessing game and library workbench powered by the standalone country-guesser npm package.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
