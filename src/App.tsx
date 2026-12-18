@@ -600,7 +600,6 @@ export default function App() {
               targetCountry={targetCountry}
               status={status}
               revealTarget={revealTarget}
-              onSelectCountry={(name) => submitGuess(name)}
             />
 
             {/* Guess History (mobile-first cards + desktop table) */}

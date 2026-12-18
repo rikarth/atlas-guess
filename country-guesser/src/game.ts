@@ -61,6 +61,13 @@ export class CountryGuesser {
           this.lookupMap.set(normalizeKey(alias), country);
         }
       }
+      if (country.translations) {
+        for (const translatedName of Object.values(country.translations)) {
+          if (translatedName) {
+            this.lookupMap.set(normalizeKey(translatedName), country);
+          }
+        }
+      }
     }
 
     if (options.maxGuessTries !== undefined && options.maxGuessTries !== null) {
@@ -275,6 +282,14 @@ export class CountryGuesser {
       if (normalizeKey(country.name).includes(normalized)) return true;
       if (normalizeKey(country.code).includes(normalized)) return true;
       if (country.aliases?.some((alias) => normalizeKey(alias).includes(normalized))) {
+        return true;
+      }
+      if (
+        country.translations &&
+        Object.values(country.translations).some(
+          (translatedName) => translatedName && normalizeKey(translatedName).includes(normalized),
+        )
+      ) {
         return true;
       }
       return false;

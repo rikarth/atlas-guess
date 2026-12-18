@@ -29,6 +29,10 @@ export interface Country {
   longitude: number;
   continent: string;
   aliases?: string[];
+  translations?: {
+    ca?: string;
+    [lang: string]: string | undefined;
+  };
   featured?: boolean;
 }
 

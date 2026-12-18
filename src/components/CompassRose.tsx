@@ -95,8 +95,7 @@ export function CompassRose({ latestGuess }: CompassRoseProps) {
           <div>
             <p className="text-sm font-semibold text-slate-900">Awaiting first guess</p>
             <p className="mt-1 text-xs text-slate-500">
-              Submit a nation below or click any coordinate on the atlas to calculate distance and
-              compass bearing.
+              Submit a nation below to calculate distance and compass bearing.
             </p>
           </div>
         ) : isWin ? (

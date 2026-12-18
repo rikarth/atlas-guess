@@ -27,6 +27,7 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
       return (
         country.name.toLowerCase().includes(q) ||
         country.code.toLowerCase().includes(q) ||
+        country.translations?.ca?.toLowerCase().includes(q) ||
         country.aliases?.some((a) => a.toLowerCase().includes(q))
       );
     });
@@ -96,6 +97,9 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
                   <span className="truncate text-sm font-medium text-slate-900">
                     {country.name}
                   </span>
+                  {country.translations?.ca && country.translations.ca !== country.name && (
+                    <span className="text-xs text-slate-500">· {country.translations.ca}</span>
+                  )}
                   {country.featured && (
                     <span className="text-xs font-medium text-blue-700">· Featured</span>
                   )}
@@ -147,6 +151,11 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
                 <tr key={country.code} className="hover:bg-slate-50">
                   <td className="px-6 py-3 font-medium text-slate-900">
                     <span>{country.name}</span>
+                    {country.translations?.ca && country.translations.ca !== country.name && (
+                      <span className="ml-2 text-xs font-normal text-slate-500">
+                        · {country.translations.ca}
+                      </span>
+                    )}
                     {country.featured && (
                       <span className="ml-2 text-xs font-normal text-blue-700">
                         · Featured Nation
