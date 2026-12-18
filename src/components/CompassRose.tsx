@@ -10,11 +10,11 @@ export function CompassRose({ latestGuess }: CompassRoseProps) {
   const isWin = latestGuess?.isCorrect ?? false;
 
   return (
-    <div className="flex items-center gap-5">
-      <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+    <div className="flex items-center gap-3.5 sm:gap-5">
+      <div className="relative flex h-20 w-20 shrink-0 items-center justify-center sm:h-24 sm:w-24">
         <svg
           viewBox="0 0 120 120"
-          className="h-24 w-24"
+          className="h-20 w-20 sm:h-24 sm:w-24"
           role="img"
           aria-label={
             latestGuess

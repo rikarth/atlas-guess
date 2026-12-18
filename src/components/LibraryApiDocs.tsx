@@ -44,10 +44,13 @@ export function LibraryApiDocs() {
   };
 
   return (
-    <section id="library-api" className="rounded-xl border border-slate-200 bg-white p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">
+    <section
+      id="library-api"
+      className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 md:rounded-xl"
+    >
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
             Standalone NPM Library (<span className="font-mono">country-guesser</span>)
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
@@ -60,7 +63,7 @@ export function LibraryApiDocs() {
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.98] sm:min-h-[36px] sm:w-auto sm:rounded-lg whitespace-nowrap shrink-0"
         >
           {copied ? (
             <>
@@ -76,9 +79,9 @@ export function LibraryApiDocs() {
         </button>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <pre className="overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
+      <div className="mt-4 grid grid-cols-1 gap-5 sm:mt-5 lg:grid-cols-12 lg:gap-6">
+        <div className="min-w-0 lg:col-span-7">
+          <pre className="max-w-full overflow-x-auto rounded-xl bg-slate-900 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100 sm:rounded-lg sm:p-4 sm:text-xs">
             {USAGE_SNIPPET}
           </pre>
         </div>
@@ -93,9 +96,9 @@ export function LibraryApiDocs() {
                 </dt>
                 <dd className="mt-1 text-slate-600">
                   Computes great-circle distance, compass direction from guess to target, and
-                  proximity percentage. Emits <span className="font-mono">'guess'</span> plus{' '}
-                  <span className="font-mono">'win'</span> or{' '}
-                  <span className="font-mono">'lose'</span>.
+                  proximity percentage. Emits <span className="font-mono">&apos;guess&apos;</span> plus{' '}
+                  <span className="font-mono">&apos;win&apos;</span> or{' '}
+                  <span className="font-mono">&apos;lose&apos;</span>.
                 </dd>
               </div>
               <div className="py-2.5">

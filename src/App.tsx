@@ -8,6 +8,10 @@ import {
   ArrowUpLeft,
   ArrowUpRight,
   CheckCircle2,
+  Code2,
+  Compass,
+  Globe,
+  Radio,
   RotateCcw,
   Send,
   XCircle,
@@ -73,6 +77,7 @@ export default function App() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [activeNav, setActiveNav] = useState<'play-arena' | 'event-stream' | 'nation-directory' | 'library-api'>('play-arena');
 
   const inputContainerRef = useRef<HTMLFormElement | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
@@ -192,6 +197,33 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Track visible section for mobile bottom navigation highlight
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const ids: Array<'play-arena' | 'event-stream' | 'nation-directory' | 'library-api'> = [
+      'play-arena',
+      'event-stream',
+      'nation-directory',
+      'library-api',
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id as typeof activeNav);
+            break;
+          }
+        }
+      },
+      { rootMargin: '-25% 0px -60% 0px', threshold: 0 },
+    );
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
   const handleUnitChange = (nextUnit: DistanceUnit) => {
     setUnit(nextUnit);
     if (gameRef.current) {
@@ -273,14 +305,25 @@ export default function App() {
   const bestProximity =
     attempts.length > 0 ? Math.max(...attempts.map((a) => a.proximityPercentage)) : 0;
 
+  const mobileNavItems: Array<{
+    id: 'play-arena' | 'event-stream' | 'nation-directory' | 'library-api';
+    label: string;
+    Icon: typeof Compass;
+  }> = [
+    { id: 'play-arena', label: 'Play', Icon: Compass },
+    { id: 'event-stream', label: 'Events', Icon: Radio },
+    { id: 'nation-directory', label: 'Nations', Icon: Globe },
+    { id: 'library-api', label: 'API', Icon: Code2 },
+  ];
+
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-slate-900">
-      {/* Strict 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-8 px-6">
+      {/* Strict 3-Zone Top Bar (compact h-12 on mobile to stay under 15% sticky cap with bottom bar) */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-12 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 md:h-16 md:gap-8">
           <a
             href="#play-arena"
-            className="font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="font-display text-lg font-bold tracking-tight text-slate-900 md:text-xl whitespace-nowrap shrink-0"
           >
             AtlasGuess
           </a>
@@ -319,7 +362,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => startNewRound()}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 whitespace-nowrap shrink-0"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white transition-colors hover:bg-slate-800 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 md:h-10 md:gap-2 md:px-4 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>New Round</span>
@@ -328,21 +371,21 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1360px] space-y-6 px-6 py-7">
+      <main className="mx-auto max-w-[1360px] space-y-4 px-4 pt-4 pb-24 sm:space-y-6 sm:px-6 sm:py-7 md:pb-10">
         {/* Hero Intro & Live Round Status */}
-        <section id="play-arena" className="flex flex-wrap items-end justify-between gap-4">
+        <section id="play-arena" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
           <div className="max-w-2xl">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance]">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl [text-wrap:balance]">
               Pinpoint the mystery nation by distance and bearing
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:mt-2">
               Interactive web client driving the standalone{' '}
               <span className="font-mono font-medium text-slate-800">country-guesser</span> library.
               Includes all sovereign states plus Scotland, Wales, Catalonia, and Euskal Herria.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
             <span>
               Status:{' '}
               <strong
@@ -364,7 +407,7 @@ export default function App() {
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
-              Best Proximity: {bestProximity}%
+              Best: {bestProximity}%
             </span>
           </div>
         </section>
@@ -390,14 +433,14 @@ export default function App() {
         />
 
         {/* Primary Split: Interactive Game Board + Live Event Stream */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-12">
           {/* Left 7 Columns: Guess Input, Compass, Atlas Map, Guess History */}
-          <div className="space-y-5 lg:col-span-7">
+          <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
             {/* Guess Input + Compass Card */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 md:rounded-xl">
               {status !== 'playing' && (
                 <div
-                  className={`mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4 ${
+                  className={`mb-4 flex flex-col gap-3 rounded-xl border p-4 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 md:rounded-lg ${
                     status === 'won'
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
                       : 'border-red-200 bg-red-50 text-red-950'
@@ -427,7 +470,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => startNewRound()}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-slate-800 active:scale-[0.98] sm:min-h-[40px] sm:w-auto sm:rounded-lg whitespace-nowrap shrink-0"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Play Again</span>
@@ -442,7 +485,7 @@ export default function App() {
                 >
                   Guess a Country or Nation
                 </label>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                   <div className="relative flex-1">
                     <input
                       id="country-guess-input"
@@ -459,18 +502,19 @@ export default function App() {
                       onKeyDown={handleInputKeyDown}
                       placeholder={
                         status === 'playing'
-                          ? 'Type country or nation (e.g. Scotland, Wales, Catalonia, Euskal Herria, Japan)...'
-                          : 'Round complete — click Play Again to start a new round'
+                          ? 'Type country or nation (e.g. Scotland, Japan)...'
+                          : 'Round complete — tap Play Again'
                       }
                       autoComplete="off"
-                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                      enterKeyHint="send"
+                      className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 sm:min-h-[44px] sm:rounded-lg sm:text-sm"
                     />
 
                     {dropdownOpen && status === 'playing' && suggestions.length > 0 && (
                       <ul
                         role="listbox"
                         aria-label="Matching countries and nations"
-                        className="absolute right-0 left-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                        className="absolute right-0 left-0 z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg sm:max-h-64 sm:rounded-lg"
                       >
                         {suggestions.map((item, idx) => {
                           const alreadyGuessed = guessedCodes.has(item.code);
@@ -483,7 +527,7 @@ export default function App() {
                                 aria-selected={isHighlighted}
                                 onMouseEnter={() => setHighlightedIndex(idx)}
                                 onClick={() => submitGuess(item.name)}
-                                className={`flex w-full items-center justify-between px-3.5 py-2 text-left text-sm transition-colors ${
+                                className={`flex min-h-[44px] w-full items-center justify-between px-3.5 py-2 text-left text-sm transition-colors ${
                                   isHighlighted ? 'bg-blue-50 text-blue-900' : 'text-slate-800'
                                 }`}
                               >
@@ -514,23 +558,23 @@ export default function App() {
                   <button
                     type="submit"
                     disabled={status !== 'playing' || guessInput.trim().length === 0}
-                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:min-h-[44px] sm:w-auto sm:rounded-lg whitespace-nowrap shrink-0"
                   >
                     <Send className="h-4 w-4" />
-                    <span>Guess</span>
+                    <span>Submit Guess</span>
                   </button>
                 </div>
 
-                {/* Quick-test featured nations bar */}
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span>Quick guess:</span>
+                {/* Quick-test featured nations bar (scrollable rail on mobile) */}
+                <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 text-xs text-slate-500 sm:flex-wrap sm:overflow-visible">
+                  <span className="shrink-0">Quick:</span>
                   {['Scotland', 'Wales', 'Catalonia', 'Euskal Herria'].map((nation) => (
                     <button
                       key={nation}
                       type="button"
                       disabled={status !== 'playing'}
                       onClick={() => submitGuess(nation)}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0"
+                      className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:rounded-md sm:px-2.5 sm:py-1 whitespace-nowrap shrink-0"
                     >
                       {nation}
                     </button>
@@ -544,7 +588,7 @@ export default function App() {
                 )}
               </form>
 
-              <div className="mt-5 border-t border-slate-200 pt-5">
+              <div className="mt-4 border-t border-slate-200 pt-4 sm:mt-5 sm:pt-5">
                 <CompassRose latestGuess={latestGuess} />
               </div>
             </div>
@@ -559,9 +603,9 @@ export default function App() {
               onSelectCountry={(name) => submitGuess(name)}
             />
 
-            {/* Guess History Table */}
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+            {/* Guess History (mobile-first cards + desktop table) */}
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white md:rounded-xl">
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5">
                 <h2 className="text-sm font-semibold text-slate-900">Guess Telemetry</h2>
                 <span className="font-mono text-xs tabular-nums text-slate-500">
                   {remainingTries !== null
@@ -571,77 +615,131 @@ export default function App() {
               </div>
 
               {attempts.length === 0 ? (
-                <div className="px-5 py-10 text-center text-xs text-slate-500">
+                <div className="px-4 py-10 text-center text-xs text-slate-500 sm:px-5">
                   Your guesses will appear here with distance ({unit}), compass direction, and
                   proximity percentage.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-sm">
-                    <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
-                      <tr className="border-b border-slate-200">
-                        <th className="px-5 py-2.5">#</th>
-                        <th className="px-4 py-2.5">Nation</th>
-                        <th className="px-4 py-2.5 text-right">Distance</th>
-                        <th className="px-4 py-2.5">Direction to Target</th>
-                        <th className="px-5 py-2.5 text-right">Proximity</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {[...attempts].reverse().map((attempt) => (
-                        <tr
-                          key={attempt.guessNumber}
-                          className={attempt.isCorrect ? 'bg-emerald-50/70' : 'hover:bg-slate-50'}
-                        >
-                          <td className="px-5 py-3 font-mono text-xs tabular-nums text-slate-500">
-                            {attempt.guessNumber}
-                          </td>
-                          <td className="px-4 py-3 font-medium text-slate-900">
-                            {attempt.guessedCountry.name}
-                          </td>
-                          <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+                <>
+                  {/* Mobile cards */}
+                  <div className="divide-y divide-slate-100 md:hidden">
+                    {[...attempts].reverse().map((attempt) => (
+                      <div
+                        key={`m-${attempt.guessNumber}`}
+                        className={`px-4 py-3.5 ${attempt.isCorrect ? 'bg-emerald-50/70' : ''}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="font-mono text-xs tabular-nums text-slate-400">
+                              #{attempt.guessNumber}
+                            </span>
+                            <span className="truncate text-sm font-semibold text-slate-900">
+                              {attempt.guessedCountry.name}
+                            </span>
+                          </div>
+                          <span className="font-mono text-xs font-semibold tabular-nums text-slate-900 whitespace-nowrap shrink-0">
+                            {attempt.proximityPercentage}%
+                          </span>
+                        </div>
+
+                        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-600">
+                          <div className="flex items-center gap-1.5">
+                            <DirectionArrow direction={attempt.relativePosition.direction} />
+                            <span>
+                              {attempt.isCorrect
+                                ? 'Exact Match'
+                                : `${attempt.relativePosition.directionName} (${attempt.relativePosition.bearingDegrees?.toFixed(0)}°)`}
+                            </span>
+                          </div>
+                          <span className="font-mono tabular-nums text-slate-700">
                             {attempt.distance.toLocaleString()} {attempt.unit}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2 text-xs text-slate-700">
-                              <DirectionArrow direction={attempt.relativePosition.direction} />
-                              <span>
-                                {attempt.isCorrect
-                                  ? 'Exact Match'
-                                  : `${attempt.relativePosition.directionName} (${attempt.relativePosition.bearingDegrees?.toFixed(0)}°)`}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-5 py-3 text-right">
-                            <div className="inline-flex items-center gap-2.5">
-                              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
-                                <div
-                                  className={`h-full rounded-full ${
-                                    attempt.isCorrect
-                                      ? 'bg-emerald-600'
-                                      : attempt.proximityPercentage >= 85
-                                        ? 'bg-amber-500'
-                                        : 'bg-blue-600'
-                                  }`}
-                                  style={{ width: `${attempt.proximityPercentage}%` }}
-                                />
-                              </div>
-                              <span className="w-11 text-right font-mono text-xs font-semibold tabular-nums text-slate-900">
-                                {attempt.proximityPercentage}%
-                              </span>
-                            </div>
-                          </td>
+                          </span>
+                        </div>
+
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div
+                            className={`h-full rounded-full ${
+                              attempt.isCorrect
+                                ? 'bg-emerald-600'
+                                : attempt.proximityPercentage >= 85
+                                  ? 'bg-amber-500'
+                                  : 'bg-blue-600'
+                            }`}
+                            style={{ width: `${attempt.proximityPercentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop table */}
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
+                        <tr className="border-b border-slate-200">
+                          <th className="px-5 py-2.5">#</th>
+                          <th className="px-4 py-2.5">Nation</th>
+                          <th className="px-4 py-2.5 text-right">Distance</th>
+                          <th className="px-4 py-2.5">Direction to Target</th>
+                          <th className="px-5 py-2.5 text-right">Proximity</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {[...attempts].reverse().map((attempt) => (
+                          <tr
+                            key={attempt.guessNumber}
+                            className={attempt.isCorrect ? 'bg-emerald-50/70' : 'hover:bg-slate-50'}
+                          >
+                            <td className="px-5 py-3 font-mono text-xs tabular-nums text-slate-500">
+                              {attempt.guessNumber}
+                            </td>
+                            <td className="px-4 py-3 font-medium text-slate-900">
+                              {attempt.guessedCountry.name}
+                            </td>
+                            <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+                              {attempt.distance.toLocaleString()} {attempt.unit}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2 text-xs text-slate-700">
+                                <DirectionArrow direction={attempt.relativePosition.direction} />
+                                <span>
+                                  {attempt.isCorrect
+                                    ? 'Exact Match'
+                                    : `${attempt.relativePosition.directionName} (${attempt.relativePosition.bearingDegrees?.toFixed(0)}°)`}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-5 py-3 text-right">
+                              <div className="inline-flex items-center gap-2.5">
+                                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      attempt.isCorrect
+                                        ? 'bg-emerald-600'
+                                        : attempt.proximityPercentage >= 85
+                                          ? 'bg-amber-500'
+                                          : 'bg-blue-600'
+                                    }`}
+                                    style={{ width: `${attempt.proximityPercentage}%` }}
+                                  />
+                                </div>
+                                <span className="w-11 text-right font-mono text-xs font-semibold tabular-nums text-slate-900">
+                                  {attempt.proximityPercentage}%
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           </div>
 
           {/* Right 5 Columns: Live Event Inspector */}
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <EventStreamPanel events={eventLog} onClear={() => setEventLog([])} />
           </div>
         </div>
@@ -652,6 +750,31 @@ export default function App() {
         {/* NPM Package Usage Docs */}
         <LibraryApiDocs />
       </main>
+
+      {/* Fixed Mobile Bottom Navigation Bar (thumb-zone) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        <div className="grid h-14 grid-cols-4 items-center">
+          {mobileNavItems.map(({ id, label, Icon }) => {
+            const isActive = activeNav === id;
+            return (
+              <a
+                key={id}
+                href={`#${id}`}
+                onClick={() => setActiveNav(id)}
+                className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-tight transition-colors ${
+                  isActive ? 'text-blue-700' : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Icon className="h-5 w-5" strokeWidth={isActive ? 2.25 : 1.75} />
+                <span>{label}</span>
+              </a>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

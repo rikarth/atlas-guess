@@ -33,10 +33,15 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
   }, [countries, query, regionFilter]);
 
   return (
-    <section id="nation-directory" className="rounded-xl border border-slate-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
+    <section
+      id="nation-directory"
+      className="rounded-2xl border border-slate-200 bg-white md:rounded-xl"
+    >
+      <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Countries &amp; Nations Directory</h2>
+          <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
+            Countries &amp; Nations Directory
+          </h2>
           <p className="mt-0.5 text-xs text-slate-500">
             Bundled <span className="font-mono">countries.json</span> dataset ({countries.length}{' '}
             entries, featuring Scotland, Wales, Catalonia, and Euskal Herria)
@@ -51,18 +56,19 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by name, code, or alias..."
             aria-label="Filter nations directory"
-            className="h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-3 pl-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none sm:min-h-[40px] sm:rounded-lg sm:text-sm"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-6 py-2.5">
+      {/* Horizontal scrollable filter rail on mobile, wrapping on sm+ */}
+      <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b border-slate-200 bg-slate-50 px-4 py-2.5 sm:flex-wrap sm:px-6">
         {regions.map((region) => (
           <button
             key={region}
             type="button"
             onClick={() => setRegionFilter(region)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-[32px] sm:rounded-md whitespace-nowrap shrink-0 ${
               regionFilter === region
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -73,7 +79,51 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
         ))}
       </div>
 
-      <div className="max-h-96 overflow-x-auto overflow-y-auto">
+      {/* Mobile-first card list view */}
+      <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto md:hidden">
+        {filtered.length === 0 ? (
+          <div className="px-4 py-8 text-center text-sm text-slate-500">
+            No nations match &ldquo;{query}&rdquo;.
+          </div>
+        ) : (
+          filtered.map((country) => (
+            <div
+              key={country.code}
+              className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="truncate text-sm font-medium text-slate-900">
+                    {country.name}
+                  </span>
+                  {country.featured && (
+                    <span className="text-xs font-medium text-blue-700">· Featured</span>
+                  )}
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500">
+                  <span className="font-mono">{country.code}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{country.continent}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">
+                    {country.latitude.toFixed(1)}°, {country.longitude.toFixed(1)}°
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onPlayTarget(country.name)}
+                className="min-h-[40px] rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition-colors active:scale-[0.98] whitespace-nowrap shrink-0"
+              >
+                Target
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop table view */}
+      <div className="hidden max-h-96 overflow-x-auto overflow-y-auto md:block">
         <table className="w-full border-collapse text-left text-sm">
           <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600">
             <tr className="border-b border-slate-200">

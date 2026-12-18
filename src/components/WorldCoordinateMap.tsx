@@ -49,9 +49,9 @@ export function WorldCoordinateMap({
   const latLines = [-60, -30, 0, 30, 60];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
-        <div className="flex items-center gap-3 text-xs text-slate-600">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white md:rounded-xl">
+      <div className="flex flex-col gap-1 border-b border-slate-200 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-600">
           <span className="font-semibold text-slate-900">Global Coordinate Atlas</span>
           <span aria-hidden="true">·</span>
           <span>{countries.length} plotted nations</span>
@@ -65,15 +65,16 @@ export function WorldCoordinateMap({
             </>
           )}
         </div>
-        <div className="flex items-center gap-4 text-xs text-slate-500">
-          <span>Click any coordinate to guess</span>
+        <div className="text-xs text-slate-500">
+          <span className="md:hidden">Swipe map &amp; tap any coordinate to guess</span>
+          <span className="hidden md:inline">Click any coordinate to guess</span>
         </div>
       </div>
 
-      <div className="relative bg-[#F8FAFC]">
+      <div className="relative overflow-x-auto bg-[#F8FAFC] touch-pan-x">
         <svg
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="block h-auto w-full select-none"
+          className="block h-auto w-full min-w-[680px] select-none md:min-w-0"
           role="img"
           aria-label="Interactive world coordinate atlas showing guessed nations and compass vectors"
         >
@@ -137,6 +138,8 @@ export function WorldCoordinateMap({
                   }
                 }}
               >
+                {/* Invisible expanded touch hitbox */}
+                <circle cx={x} cy={y} r={10} fill="transparent" />
                 <circle
                   cx={x}
                   cy={y}
