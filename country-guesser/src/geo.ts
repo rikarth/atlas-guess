@@ -3,6 +3,7 @@ import type {
   CardinalDirectionName,
   Country,
   DistanceUnit,
+  GameMode,
   Language,
   RelativePosition,
 } from './types.js';
@@ -10,6 +11,7 @@ import type {
 const EARTH_RADIUS_KM = 6371;
 const KM_TO_MILES = 0.621371192237334;
 const MAX_EARTH_SURFACE_DISTANCE_KM = Math.PI * EARTH_RADIUS_KM; // ~20,015.09 km
+export const CATALONIA_MAX_DISTANCE_KM = 312; // ~311.6 km Portbou <-> la Sénia
 
 const COMPASS_SECTORS: Array<{
   code: CardinalDirection;
@@ -121,6 +123,7 @@ export function calculateRelativePosition(
   guessedCountry: Country,
   targetCountry: Country,
   language: Language = 'en',
+  mode: GameMode = 'world',
 ): RelativePosition {
   const guessedName = getLocalizedCountryName(guessedCountry, language);
   const targetName = getLocalizedCountryName(targetCountry, language);
@@ -152,12 +155,13 @@ export function calculateRelativePosition(
   const sectorIndex = Math.round(bearing / 45) % 8;
   const sector = COMPASS_SECTORS[sectorIndex];
 
+  const isCatalonia = mode === 'catalonia';
   const description =
     language === 'ca'
-      ? `El país objectiu és ${sector.phrases.ca} ${formatCatalanOf(guessedName)}`
+      ? `${isCatalonia ? 'El municipi objectiu' : 'El país objectiu'} és ${sector.phrases.ca} ${formatCatalanOf(guessedName)}`
       : language === 'he'
-        ? `מדינת היעד נמצאת ${sector.phrases.he} ל${guessedName}`
-        : `Target country is ${sector.name} of ${guessedName}`;
+        ? `${isCatalonia ? 'היישוב המבוקש נמצא' : 'מדינת היעד נמצאת'} ${sector.phrases.he} ל${guessedName}`
+        : `${isCatalonia ? 'Target municipality' : 'Target country'} is ${sector.name} of ${guessedName}`;
 
   return {
     direction: sector.code,
@@ -169,14 +173,20 @@ export function calculateRelativePosition(
 }
 
 /**
- * Calculates proximity percentage (0 to 100) based on distance relative to Earth's half-circumference.
+ * Calculates proximity percentage (0 to 100) based on distance relative to maxDistanceKm
+ * (defaults to Earth's half-circumference ~20,015 km).
  */
-export function calculateProximityPercentage(distanceKm: number, isExactMatch: boolean): number {
+export function calculateProximityPercentage(
+  distanceKm: number,
+  isExactMatch: boolean,
+  maxDistanceKm: number = MAX_EARTH_SURFACE_DISTANCE_KM,
+): number {
   if (isExactMatch || distanceKm <= 0) {
     return 100;
   }
 
-  const ratio = 1 - distanceKm / MAX_EARTH_SURFACE_DISTANCE_KM;
+  const safeMax = maxDistanceKm > 0 ? maxDistanceKm : MAX_EARTH_SURFACE_DISTANCE_KM;
+  const ratio = 1 - distanceKm / safeMax;
   const percentage = Math.max(0, Math.min(100, Math.round(ratio * 1000) / 10));
   // Avoid rounding a near-match non-exact guess up to 100%
   return percentage >= 100 ? 99.9 : percentage;

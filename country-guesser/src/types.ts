@@ -2,6 +2,8 @@ export type DistanceUnit = 'km' | 'miles';
 
 export type Language = 'en' | 'ca' | 'he';
 
+export type GameMode = 'world' | 'catalonia';
+
 export type CardinalDirection =
   | 'N'
   | 'NE'
@@ -60,7 +62,15 @@ export interface CountryGuesserOptions {
    */
   language?: Language;
   /**
-   * Optional custom dataset of countries/nations. Defaults to the built-in countries.json.
+   * Game dataset mode: 'world' (default, countries & nations) or 'catalonia' (947 municipalities of Catalonia).
+   */
+  mode?: GameMode;
+  /**
+   * Optional maximum distance in km used to scale proximity percentage (defaults to Earth's half-circumference in 'world' mode, and ~312 km in 'catalonia' mode).
+   */
+  maxDistanceKm?: number;
+  /**
+   * Optional custom dataset of countries/nations/municipalities. Defaults to the selected mode's built-in dataset.
    */
   countries?: Country[];
 }

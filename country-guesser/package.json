@@ -11,14 +11,15 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./countries.json": "./dist/countries.json"
+    "./countries.json": "./dist/countries.json",
+    "./catalonia-municipalities.json": "./dist/catalonia-municipalities.json"
   },
   "files": [
     "dist",
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.copyFileSync('src/countries.json','dist/countries.json');\"",
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.copyFileSync('src/countries.json','dist/countries.json'); fs.copyFileSync('src/catalonia-municipalities.json','dist/catalonia-municipalities.json');\"",
     "prepublishOnly": "npm run build"
   },
   "keywords": [

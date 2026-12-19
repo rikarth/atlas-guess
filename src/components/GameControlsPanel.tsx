@@ -4,11 +4,13 @@ import {
   getLocalizedCountryName,
   type Country,
   type DistanceUnit,
+  type GameMode,
   type Language,
 } from '../../country-guesser/src/index.ts';
 
 interface GameControlsPanelProps {
   countries: Country[];
+  mode: GameMode;
   targetMode: 'random' | 'specific';
   selectedTargetCode: string;
   unit: DistanceUnit;
@@ -17,6 +19,7 @@ interface GameControlsPanelProps {
   maxTriesInput: number;
   soundEnabled: boolean;
   revealTarget: boolean;
+  onModeChange: (mode: GameMode) => void;
   onTargetModeChange: (mode: 'random' | 'specific') => void;
   onSelectedTargetChange: (code: string) => void;
   onUnitChange: (unit: DistanceUnit) => void;
@@ -30,6 +33,7 @@ interface GameControlsPanelProps {
 
 export function GameControlsPanel({
   countries,
+  mode,
   targetMode,
   selectedTargetCode,
   unit,
@@ -38,6 +42,7 @@ export function GameControlsPanel({
   maxTriesInput,
   soundEnabled,
   revealTarget,
+  onModeChange,
   onTargetModeChange,
   onSelectedTargetChange,
   onUnitChange,
@@ -51,7 +56,9 @@ export function GameControlsPanel({
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const featuredNations = countries.filter((c) => c.featured);
 
-  const summaryLabel = `${targetMode === 'random' ? 'Random' : selectedTargetCode} · ${
+  const summaryLabel = `${mode === 'catalonia' ? 'Catalunya' : 'World'} · ${
+    targetMode === 'random' ? 'Random' : selectedTargetCode
+  } · ${
     limitMode === 'unlimited' ? 'Unlimited' : `${maxTriesInput} ${maxTriesInput === 1 ? 'try' : 'tries'}`
   } · ${unit} · ${language.toUpperCase()}`;
 
@@ -137,11 +144,42 @@ export function GameControlsPanel({
           </div>
         </div>
 
+        <div className="mt-4 flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-xs font-semibold text-slate-700">
+            Dataset Mode (<span className="font-mono font-normal">mode</span>)
+          </div>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:w-80 md:rounded-lg">
+            <button
+              type="button"
+              onClick={() => onModeChange('world')}
+              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
+                mode === 'world'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              World Nations
+            </button>
+            <button
+              type="button"
+              onClick={() => onModeChange('catalonia')}
+              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
+                mode === 'catalonia'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Municipis de Catalunya
+            </button>
+          </div>
+        </div>
+
         <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {/* Target Country Option */}
+          {/* Target Country / Municipality Option */}
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              Target Country (<span className="font-mono font-normal">targetCountry</span>)
+              {mode === 'catalonia' ? 'Target Municipality' : 'Target Country'} (
+              <span className="font-mono font-normal">targetCountry</span>)
             </label>
             <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 md:rounded-lg">
               <button
@@ -153,7 +191,7 @@ export function GameControlsPanel({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Random Nation
+                {mode === 'catalonia' ? 'Random Town' : 'Random Nation'}
               </button>
               <button
                 type="button"
@@ -173,17 +211,25 @@ export function GameControlsPanel({
                 <select
                   value={selectedTargetCode}
                   onChange={(e) => onSelectedTargetChange(e.target.value)}
-                  aria-label="Select specific target nation"
+                  aria-label="Select specific target"
                   className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 focus:border-blue-600 focus:outline-none md:min-h-[40px] md:rounded-lg md:text-sm"
                 >
-                  <optgroup label="Featured Nations">
+                  <optgroup
+                    label={
+                      mode === 'catalonia' ? 'Capitals & Major Cities' : 'Featured Nations'
+                    }
+                  >
                     {featuredNations.map((c) => (
                       <option key={`feat-${c.code}`} value={c.name}>
                         {getLocalizedCountryName(c, language)} ({c.code})
                       </option>
                     ))}
                   </optgroup>
-                  <optgroup label="All Countries & Nations">
+                  <optgroup
+                    label={
+                      mode === 'catalonia' ? 'All Municipalities' : 'All Countries & Nations'
+                    }
+                  >
                     {countries.map((c) => (
                       <option key={c.code} value={c.name}>
                         {getLocalizedCountryName(c, language)} ({c.code})
@@ -194,8 +240,9 @@ export function GameControlsPanel({
               </div>
             ) : (
               <p className="mt-2.5 text-xs text-slate-500">
-                Omitted from options — randomly chosen from all {countries.length} countries &amp;
-                nations.
+                {mode === 'catalonia'
+                  ? `Randomly chosen from all ${countries.length} municipalities of Catalonia.`
+                  : `Omitted from options — randomly chosen from all ${countries.length} countries & nations.`}
               </p>
             )}
           </div>

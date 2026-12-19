@@ -1,8 +1,10 @@
+import cataloniaData from './catalonia-municipalities.json' with { type: 'json' };
 import countriesData from './countries.json' with { type: 'json' };
 import type { Country } from './types.js';
 
 export { CountryGuesser } from './game.js';
 export {
+  CATALONIA_MAX_DISTANCE_KM,
   calculateBearingDegrees,
   calculateDistanceKm,
   calculateProximityPercentage,
@@ -19,6 +21,7 @@ export type {
   GameEventListener,
   GameEventMap,
   GameEventType,
+  GameMode,
   GameStatus,
   GuessEventPayload,
   GuessResult,
@@ -29,3 +32,4 @@ export type {
 } from './types.js';
 
 export const countries: Country[] = countriesData as Country[];
+export const cataloniaMunicipalities: Country[] = cataloniaData as Country[];

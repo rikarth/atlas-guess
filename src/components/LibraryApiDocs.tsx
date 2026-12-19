@@ -5,7 +5,8 @@ const USAGE_SNIPPET = `import { CountryGuesser, countries } from 'country-guesse
 
 // 1. Initialize with optional targetCountry & optional maxGuessTries
 const game = new CountryGuesser({
-  targetCountry: 'Scotland', // omit for a random country/nation
+  mode: 'world',             // 'world' | 'catalonia' (947 municipalities)
+  targetCountry: 'Scotland', // omit for a random entry
   maxGuessTries: 6,          // omit for unlimited tries
   unit: 'km',                // 'km' or 'miles'
   language: 'ca',            // 'en' | 'ca' | 'he'
@@ -122,13 +123,14 @@ export function LibraryApiDocs() {
               </div>
               <div className="py-2.5">
                 <dt className="font-mono font-semibold text-slate-800">
-                  countries.json
+                  countries.json &amp; catalonia-municipalities.json
                 </dt>
                 <dd className="mt-1 text-slate-600">
-                  Exported dataset with 204 entries (all UN states plus Greenland, Hong Kong, Saint
-                  Helena, Scotland, Wales, Catalonia, and Euskal Herria) with{' '}
-                  <span className="font-mono">translations: &#123; ca, he &#125;</span> and local
-                  aliases.
+                  Exported datasets: 204 countries/nations (with{' '}
+                  <span className="font-mono">translations: &#123; ca, he &#125;</span>) and 947
+                  official municipalities of Catalonia with automatic{' '}
+                  <span className="font-mono">~312 km</span> proximity scaling in{' '}
+                  <span className="font-mono">mode: &apos;catalonia&apos;</span>.
                 </dd>
               </div>
             </dl>

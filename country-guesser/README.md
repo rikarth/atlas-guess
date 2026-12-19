@@ -47,10 +47,14 @@ game.guess('סקוטלנד');
   - `maxGuessTries?: number` — Max guesses allowed. Unlimited if omitted.
   - `unit?: 'km' | 'miles'` — Distance unit (defaults to `'km'`).
   - `language?: 'en' | 'ca' | 'he'` — Output language for display names and compass descriptions (defaults to `'en'`).
-  - `countries?: Country[]` — Optional custom country dataset.
+  - `mode?: 'world' | 'catalonia'` — Selects the world countries/nations dataset (204 entries) or the official municipalities of Catalonia dataset (947 entries).
+  - `maxDistanceKm?: number` — Optional distance scale for proximity percentage (defaults to Earth's half-circumference in `'world'` mode and `312` km in `'catalonia'` mode).
+  - `countries?: Country[]` — Optional custom dataset overriding the selected mode.
 - `game.guess(countryNameOrCode)` — Evaluates a guess, emits `'guess'` (and `'win'` or `'lose'`), and returns `GuessResult`.
 - `game.on(event, listener)` / `once(event, listener)` / `off(event, listener)` — Subscribe to `'guess'`, `'win'`, and `'lose'` events.
 - `game.setUnit(unit)` / `getUnit()` — Switch between `'km'` and `'miles'`.
 - `game.setLanguage(language)` / `getLanguage()` — Switch between `'en'`, `'ca'`, and `'he'`.
+- `game.getMode()` — Returns `'world'` or `'catalonia'`.
 - `game.getCountryName(country, language?)` — Return the localized display name for any entry.
 - `countries` — Exported array from `countries.json` with `translations: { ca, he }`.
+- `cataloniaMunicipalities` — Exported array of all 947 official municipalities of Catalonia from `catalonia-municipalities.json`.

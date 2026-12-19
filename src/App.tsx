@@ -19,14 +19,17 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CountryGuesser,
+  cataloniaMunicipalities,
   countries,
   getLocalizedCountryName,
   type CardinalDirection,
   type DistanceUnit,
+  type GameMode,
   type GameStatus,
   type GuessResult,
   type Language,
 } from '../country-guesser/src/index.ts';
+import { CataloniaCoordinateMap } from './components/CataloniaCoordinateMap.tsx';
 import { CompassRose } from './components/CompassRose.tsx';
 import { EventStreamPanel, type LoggedGameEvent } from './components/EventStreamPanel.tsx';
 import { GameControlsPanel } from './components/GameControlsPanel.tsx';
@@ -59,6 +62,7 @@ function DirectionArrow({ direction }: { direction: CardinalDirection | null }) 
 }
 
 export default function App() {
+  const [gameMode, setGameMode] = useState<GameMode>('world');
   const [targetMode, setTargetMode] = useState<'random' | 'specific'>('random');
   const [selectedTargetName, setSelectedTargetName] = useState<string>('Scotland');
   const [unit, setUnit] = useState<DistanceUnit>('km');
@@ -67,6 +71,11 @@ export default function App() {
   const [maxTriesInput, setMaxTriesInput] = useState<number>(6);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [revealTarget, setRevealTarget] = useState<boolean>(false);
+
+  const activeDataset = useMemo(
+    () => (gameMode === 'catalonia' ? cataloniaMunicipalities : countries),
+    [gameMode],
+  );
 
   const gameRef = useRef<CountryGuesser | null>(null);
   const [attempts, setAttempts] = useState<GuessResult[]>([]);
@@ -88,6 +97,7 @@ export default function App() {
 
   const startNewRound = useCallback(
     (overrides?: {
+      nextGameMode?: GameMode;
       mode?: 'random' | 'specific';
       targetName?: string;
       nextLimitMode?: 'unlimited' | 'limited';
@@ -95,6 +105,7 @@ export default function App() {
       nextUnit?: DistanceUnit;
       nextLanguage?: Language;
     }) => {
+      const effectiveGameMode = overrides?.nextGameMode ?? gameMode;
       const effectiveMode = overrides?.mode ?? targetMode;
       const effectiveTarget = overrides?.targetName ?? selectedTargetName;
       const effectiveLimitMode = overrides?.nextLimitMode ?? limitMode;
@@ -103,6 +114,7 @@ export default function App() {
       const effectiveLanguage = overrides?.nextLanguage ?? language;
 
       const game = new CountryGuesser({
+        mode: effectiveGameMode,
         targetCountry: effectiveMode === 'specific' ? effectiveTarget : undefined,
         maxGuessTries: effectiveLimitMode === 'limited' ? effectiveMaxTries : undefined,
         unit: effectiveUnit,
@@ -180,7 +192,7 @@ export default function App() {
       setErrorMessage(null);
       setDropdownOpen(false);
     },
-    [language, limitMode, maxTriesInput, selectedTargetName, targetMode, unit],
+    [gameMode, language, limitMode, maxTriesInput, selectedTargetName, targetMode, unit],
   );
 
   // Initialize first round on mount
@@ -230,6 +242,18 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
+  const handleModeChange = (nextGameMode: GameMode) => {
+    if (nextGameMode === gameMode) return;
+    const defaultTarget = nextGameMode === 'catalonia' ? 'Barcelona' : 'Scotland';
+    setGameMode(nextGameMode);
+    setSelectedTargetName(defaultTarget);
+    startNewRound({
+      nextGameMode,
+      mode: targetMode,
+      targetName: defaultTarget,
+    });
+  };
+
   const handleUnitChange = (nextUnit: DistanceUnit) => {
     setUnit(nextUnit);
     if (gameRef.current) {
@@ -251,9 +275,10 @@ export default function App() {
 
   const suggestions = useMemo(() => {
     const game = gameRef.current;
-    const list = game ? game.searchCountries(guessInput) : countries;
+    const list =
+      game && game.getMode() === gameMode ? game.searchCountries(guessInput) : activeDataset;
     return list.slice(0, 12);
-  }, [guessInput]);
+  }, [activeDataset, gameMode, guessInput]);
 
   const submitGuess = (countryNameOrCode: string) => {
     const game = gameRef.current;
@@ -389,45 +414,92 @@ export default function App() {
         <section id="play-arena" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
           <div className="max-w-2xl">
             <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl [text-wrap:balance]">
-              Pinpoint the mystery nation by distance and bearing
+              {gameMode === 'catalonia'
+                ? 'Troba el municipi misteriós de Catalunya'
+                : 'Pinpoint the mystery nation by distance and bearing'}
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:mt-2">
-              Interactive web client driving the standalone{' '}
-              <span className="font-mono font-medium text-slate-800">country-guesser</span> library.
-              Includes all sovereign states plus Scotland, Wales, Catalonia, and Euskal Herria.
+              {gameMode === 'catalonia' ? (
+                <>
+                  Playing with all{' '}
+                  <strong className="font-semibold text-slate-800">
+                    {cataloniaMunicipalities.length} official municipalities
+                  </strong>{' '}
+                  of Catalonia, scaled distance proximity, and an illustrated comarca atlas.
+                </>
+              ) : (
+                <>
+                  Interactive web client driving the standalone{' '}
+                  <span className="font-mono font-medium text-slate-800">country-guesser</span>{' '}
+                  library. Includes all sovereign states plus Scotland, Wales, Catalonia, and
+                  Euskal Herria.
+                </>
+              )}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
-            <span>
-              Status:{' '}
-              <strong
-                className={
-                  status === 'won'
-                    ? 'font-semibold text-emerald-700'
-                    : status === 'lost'
-                      ? 'font-semibold text-red-700'
-                      : 'font-semibold text-blue-700'
-                }
+          <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 md:flex-col md:items-end md:gap-2">
+            <div
+              role="group"
+              aria-label="Game mode"
+              className="inline-grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 md:rounded-lg"
+            >
+              <button
+                type="button"
+                onClick={() => handleModeChange('world')}
+                className={`min-h-[38px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
+                  gameMode === 'world'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                {status === 'won' ? 'Won' : status === 'lost' ? 'Lost (Locked)' : 'Active Round'}
-              </strong>
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">
-              Attempts: {attempts.length}
-              {maxGuessTries !== null ? ` / ${maxGuessTries}` : ' (Unlimited)'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">
-              Best: {bestProximity}%
-            </span>
+                World
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModeChange('catalonia')}
+                className={`min-h-[38px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
+                  gameMode === 'catalonia'
+                    ? 'bg-blue-700 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Catalunya
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
+              <span>
+                Status:{' '}
+                <strong
+                  className={
+                    status === 'won'
+                      ? 'font-semibold text-emerald-700'
+                      : status === 'lost'
+                        ? 'font-semibold text-red-700'
+                        : 'font-semibold text-blue-700'
+                  }
+                >
+                  {status === 'won' ? 'Won' : status === 'lost' ? 'Lost (Locked)' : 'Active Round'}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">
+                Attempts: {attempts.length}
+                {maxGuessTries !== null ? ` / ${maxGuessTries}` : ' (Unlimited)'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">
+                Best: {bestProximity}%
+              </span>
+            </div>
           </div>
         </section>
 
         {/* Library Configuration Controls */}
         <GameControlsPanel
-          countries={countries}
+          countries={activeDataset}
+          mode={gameMode}
           targetMode={targetMode}
           selectedTargetCode={selectedTargetName}
           unit={unit}
@@ -436,6 +508,7 @@ export default function App() {
           maxTriesInput={maxTriesInput}
           soundEnabled={soundEnabled}
           revealTarget={revealTarget}
+          onModeChange={handleModeChange}
           onTargetModeChange={setTargetMode}
           onSelectedTargetChange={setSelectedTargetName}
           onUnitChange={handleUnitChange}
@@ -479,7 +552,8 @@ export default function App() {
                           </>
                         ) : (
                           <>
-                            Out of tries — the target nation was{' '}
+                            Out of tries — the target{' '}
+                            {gameMode === 'catalonia' ? 'municipality' : 'nation'} was{' '}
                             <span dir={language === 'he' ? 'rtl' : 'ltr'}>
                               {getLocalizedCountryName(targetCountry, language)}
                             </span>
@@ -509,7 +583,9 @@ export default function App() {
                   htmlFor="country-guess-input"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Guess a Country or Nation
+                  {gameMode === 'catalonia'
+                    ? 'Guess a Municipality of Catalonia'
+                    : 'Guess a Country or Nation'}
                 </label>
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                   <div className="relative flex-1">
@@ -529,11 +605,13 @@ export default function App() {
                       dir={language === 'he' ? 'rtl' : 'ltr'}
                       placeholder={
                         status === 'playing'
-                          ? language === 'ca'
-                            ? 'Escriu un país o nació (ex. Escòcia, Japó)...'
-                            : language === 'he'
-                              ? 'הקלד מדינה או אומה (למשל סקוטלנד, יפן)...'
-                              : 'Type country or nation (e.g. Scotland, Japan)...'
+                          ? gameMode === 'catalonia'
+                            ? 'Escriu un municipi (ex. Vic, Girona, Reus)...'
+                            : language === 'ca'
+                              ? 'Escriu un país o nació (ex. Escòcia, Japó)...'
+                              : language === 'he'
+                                ? 'הקלד מדינה או אומה (למשל סקוטלנד, יפן)...'
+                                : 'Type country or nation (e.g. Scotland, Japan)...'
                           : 'Round complete — tap Play Again'
                       }
                       autoComplete="off"
@@ -544,7 +622,11 @@ export default function App() {
                     {dropdownOpen && status === 'playing' && suggestions.length > 0 && (
                       <ul
                         role="listbox"
-                        aria-label="Matching countries and nations"
+                        aria-label={
+                          gameMode === 'catalonia'
+                            ? 'Matching municipalities of Catalonia'
+                            : 'Matching countries and nations'
+                        }
                         className="absolute right-0 left-0 z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg sm:max-h-64 sm:rounded-lg"
                       >
                         {suggestions.map((item, idx) => {
@@ -565,10 +647,16 @@ export default function App() {
                               >
                                 <span className="truncate font-medium">
                                   <span dir={language === 'he' ? 'rtl' : 'ltr'}>{displayName}</span>
-                                  {language !== 'en' && (
+                                  {gameMode === 'catalonia' ? (
                                     <span className="ml-2 text-xs font-normal text-slate-400">
-                                      {item.name}
+                                      {item.continent}
                                     </span>
+                                  ) : (
+                                    language !== 'en' && (
+                                      <span className="ml-2 text-xs font-normal text-slate-400">
+                                        {item.name}
+                                      </span>
+                                    )
                                   )}
                                   {item.featured && (
                                     <span className="ml-2 text-xs font-normal text-blue-700">
@@ -605,15 +693,18 @@ export default function App() {
                 {/* Quick-test featured nations bar (scrollable rail on mobile) */}
                 <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 text-xs text-slate-500 sm:flex-wrap sm:overflow-visible">
                   <span className="shrink-0">Quick:</span>
-                  {['Scotland', 'Wales', 'Catalonia', 'Euskal Herria'].map((nation) => {
-                    const entry = countries.find((c) => c.name === nation);
-                    const label = entry ? getLocalizedCountryName(entry, language) : nation;
+                  {(gameMode === 'catalonia'
+                    ? ['Barcelona', 'Girona', 'Lleida', 'Tarragona', 'Reus']
+                    : ['Scotland', 'Wales', 'Catalonia', 'Euskal Herria']
+                  ).map((itemName) => {
+                    const entry = activeDataset.find((c) => c.name === itemName);
+                    const label = entry ? getLocalizedCountryName(entry, language) : itemName;
                     return (
                       <button
-                        key={nation}
+                        key={itemName}
                         type="button"
                         disabled={status !== 'playing'}
-                        onClick={() => submitGuess(nation)}
+                        onClick={() => submitGuess(itemName)}
                         dir={language === 'he' ? 'rtl' : 'ltr'}
                         className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:rounded-md sm:px-2.5 sm:py-1 whitespace-nowrap shrink-0"
                       >
@@ -635,15 +726,26 @@ export default function App() {
               </div>
             </div>
 
-            {/* Coordinate Atlas */}
-            <WorldCoordinateMap
-              countries={countries}
-              attempts={attempts}
-              targetCountry={targetCountry}
-              status={status}
-              revealTarget={revealTarget}
-              language={language}
-            />
+            {/* Coordinate Atlas (switches between World and Catalonia with matching manga style) */}
+            {gameMode === 'catalonia' ? (
+              <CataloniaCoordinateMap
+                municipalities={cataloniaMunicipalities}
+                attempts={attempts}
+                targetCountry={targetCountry}
+                status={status}
+                revealTarget={revealTarget}
+                language={language}
+              />
+            ) : (
+              <WorldCoordinateMap
+                countries={countries}
+                attempts={attempts}
+                targetCountry={targetCountry}
+                status={status}
+                revealTarget={revealTarget}
+                language={language}
+              />
+            )}
 
             {/* Guess History (mobile-first cards + desktop table) */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white md:rounded-xl">
@@ -726,7 +828,9 @@ export default function App() {
                       <thead className="bg-slate-50 text-xs font-semibold text-slate-600">
                         <tr className="border-b border-slate-200">
                           <th className="px-5 py-2.5">#</th>
-                          <th className="px-4 py-2.5">Nation</th>
+                          <th className="px-4 py-2.5">
+                            {gameMode === 'catalonia' ? 'Municipality' : 'Nation'}
+                          </th>
                           <th className="px-4 py-2.5 text-right">Distance</th>
                           <th className="px-4 py-2.5">Direction to Target</th>
                           <th className="px-5 py-2.5 text-right">Proximity</th>
@@ -798,10 +902,11 @@ export default function App() {
           </div>
         </div>
 
-        {/* Nation Directory Explorer */}
+        {/* Nation / Municipality Directory Explorer */}
         <NationDirectory
-          countries={countries}
+          countries={activeDataset}
           language={language}
+          mode={gameMode}
           onPlayTarget={handleQuickPlayTarget}
         />
 

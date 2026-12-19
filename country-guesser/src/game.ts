@@ -1,5 +1,7 @@
+import defaultCataloniaMunicipalities from './catalonia-municipalities.json' with { type: 'json' };
 import defaultCountries from './countries.json' with { type: 'json' };
 import {
+  CATALONIA_MAX_DISTANCE_KM,
   calculateDistanceKm,
   calculateProximityPercentage,
   calculateRelativePosition,
@@ -13,6 +15,7 @@ import type {
   GameEventListener,
   GameEventMap,
   GameEventType,
+  GameMode,
   GameStatus,
   GuessEventPayload,
   GuessResult,
@@ -22,17 +25,21 @@ import type {
 } from './types.js';
 
 const SUPPORTED_LANGUAGES: ReadonlySet<Language> = new Set(['en', 'ca', 'he']);
+const SUPPORTED_MODES: ReadonlySet<GameMode> = new Set(['world', 'catalonia']);
 
 function normalizeKey(value: string): string {
   return value
     .trim()
     .toLowerCase()
+    .replace(/[’ʼ`]/g, "'")
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, ' ');
 }
 
 export class CountryGuesser {
+  private readonly mode: GameMode;
+  private readonly maxDistanceKm: number | undefined;
   private readonly countries: Country[];
   private readonly lookupMap: Map<string, Country>;
   private readonly targetCountry: Country;
@@ -50,9 +57,27 @@ export class CountryGuesser {
   };
 
   constructor(options: CountryGuesserOptions = {}) {
-    const dataset = options.countries ?? (defaultCountries as Country[]);
+    this.mode = options.mode ?? 'world';
+    if (!SUPPORTED_MODES.has(this.mode)) {
+      throw new Error("mode must be either 'world' or 'catalonia'.");
+    }
+
+    if (options.maxDistanceKm !== undefined) {
+      if (typeof options.maxDistanceKm !== 'number' || !Number.isFinite(options.maxDistanceKm) || options.maxDistanceKm <= 0) {
+        throw new Error('maxDistanceKm must be a positive finite number when specified.');
+      }
+      this.maxDistanceKm = options.maxDistanceKm;
+    } else {
+      this.maxDistanceKm = this.mode === 'catalonia' ? CATALONIA_MAX_DISTANCE_KM : undefined;
+    }
+
+    const defaultDataset =
+      this.mode === 'catalonia'
+        ? (defaultCataloniaMunicipalities as Country[])
+        : (defaultCountries as Country[]);
+    const dataset = options.countries ?? defaultDataset;
     if (!Array.isArray(dataset) || dataset.length === 0) {
-      throw new Error('CountryGuesser requires a non-empty countries array.');
+      throw new Error('CountryGuesser requires a non-empty dataset array.');
     }
 
     this.countries = dataset.map((country) => ({ ...country }));
@@ -146,8 +171,13 @@ export class CountryGuesser {
       guessedCountry,
       this.targetCountry,
       this.language,
+      this.mode,
     );
-    const proximityPercentage = calculateProximityPercentage(distanceKm, isCorrect);
+    const proximityPercentage = calculateProximityPercentage(
+      distanceKm,
+      isCorrect,
+      this.maxDistanceKm,
+    );
     const guessNumber = this.attempts.length + 1;
 
     if (isCorrect) {
@@ -265,6 +295,10 @@ export class CountryGuesser {
 
   public getLanguage(): Language {
     return this.language;
+  }
+
+  public getMode(): GameMode {
+    return this.mode;
   }
 
   public getCountryName(country: Country, language: Language = this.language): string {

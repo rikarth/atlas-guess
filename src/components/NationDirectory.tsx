@@ -1,28 +1,36 @@
 import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getLocalizedCountryName,
   type Country,
+  type GameMode,
   type Language,
 } from '../../country-guesser/src/index.ts';
 
 interface NationDirectoryProps {
   countries: Country[];
   language?: Language;
+  mode?: GameMode;
   onPlayTarget: (countryName: string) => void;
 }
 
 export function NationDirectory({
   countries,
   language = 'en',
+  mode = 'world',
   onPlayTarget,
 }: NationDirectoryProps) {
   const [query, setQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<string>('All');
 
+  useEffect(() => {
+    setRegionFilter('All');
+    setQuery('');
+  }, [mode]);
+
   const regions = useMemo(() => {
     const set = new Set(countries.map((c) => c.continent));
-    return ['All', 'Featured', ...Array.from(set).sort()];
+    return ['All', 'Featured', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'ca'))];
   }, [countries]);
 
   const filtered = useMemo(() => {
@@ -36,6 +44,7 @@ export function NationDirectory({
       return (
         country.name.toLowerCase().includes(q) ||
         country.code.toLowerCase().includes(q) ||
+        country.continent.toLowerCase().includes(q) ||
         country.translations?.ca?.toLowerCase().includes(q) ||
         country.translations?.he?.toLowerCase().includes(q) ||
         country.aliases?.some((a) => a.toLowerCase().includes(q))
@@ -51,11 +60,22 @@ export function NationDirectory({
       <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6">
         <div>
           <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
-            Countries &amp; Nations Directory
+            {mode === 'catalonia'
+              ? 'Municipis de Catalunya Directory'
+              : 'Countries & Nations Directory'}
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Bundled <span className="font-mono">countries.json</span> dataset ({countries.length}{' '}
-            entries, featuring Scotland, Wales, Catalonia, and Euskal Herria)
+            {mode === 'catalonia' ? (
+              <>
+                Bundled <span className="font-mono">catalonia-municipalities.json</span> dataset (
+                {countries.length} official municipalities with comarca and coordinates)
+              </>
+            ) : (
+              <>
+                Bundled <span className="font-mono">countries.json</span> dataset ({countries.length}{' '}
+                entries, featuring Scotland, Wales, Catalonia, and Euskal Herria)
+              </>
+            )}
           </p>
         </div>
 
@@ -65,8 +85,14 @@ export function NationDirectory({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by name, code, or alias..."
-            aria-label="Filter nations directory"
+            placeholder={
+              mode === 'catalonia'
+                ? 'Filter by town, comarca, or code...'
+                : 'Filter by name, code, or alias...'
+            }
+            aria-label={
+              mode === 'catalonia' ? 'Filter municipalities directory' : 'Filter nations directory'
+            }
             className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-3 pl-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none sm:min-h-[40px] sm:rounded-lg sm:text-sm"
           />
         </div>
@@ -152,9 +178,9 @@ export function NationDirectory({
         <table className="w-full border-collapse text-left text-sm">
           <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600">
             <tr className="border-b border-slate-200">
-              <th className="px-6 py-3">Nation</th>
+              <th className="px-6 py-3">{mode === 'catalonia' ? 'Municipality' : 'Nation'}</th>
               <th className="px-4 py-3">Code</th>
-              <th className="px-4 py-3">Continent</th>
+              <th className="px-4 py-3">{mode === 'catalonia' ? 'Comarca' : 'Continent'}</th>
               <th className="px-4 py-3 text-right">Latitude</th>
               <th className="px-4 py-3 text-right">Longitude</th>
               <th className="px-6 py-3 text-right">Action</th>
