@@ -58,3 +58,55 @@ game.guess('סקוטלנד');
 - `game.getCountryName(country, language?)` — Return the localized display name for any entry.
 - `countries` — Exported array from `countries.json` with `translations: { ca, he }`.
 - `cataloniaMunicipalities` — Exported array of all 947 official municipalities of Catalonia from `catalonia-municipalities.json`.
+
+## Catalonia Municipalities Mode
+
+```ts
+import { CountryGuesser } from 'country-guesser';
+
+const game = new CountryGuesser({
+  mode: 'catalonia',
+  targetCountry: 'Girona', // omit for a random municipality
+  maxGuessTries: 6,        // omit for unlimited tries
+  language: 'ca',          // 'en' | 'ca' | 'he'
+});
+
+const result = game.guess('Barcelona');
+// -> { distance: 85.8, unit: 'km', proximityPercentage: 72.5, ... }
+```
+
+## Direct Dataset Imports
+
+```ts
+import countries from 'country-guesser/countries.json' with { type: 'json' };
+import municipalities from 'country-guesser/catalonia-municipalities.json' with { type: 'json' };
+```
+
+## Publishing to npm
+
+The `country-guesser` folder is completely standalone and ready to publish:
+
+```bash
+cd country-guesser
+
+# 1. Install build tooling (TypeScript only; zero runtime dependencies)
+npm install
+
+# 2. Verify build, smoke tests, and tarball contents
+npm run build
+npm test
+npm run pack:check
+
+# 3. Authenticate with npm (once)
+npm login
+
+# 4. Publish publicly (prepublishOnly automatically rebuilds and tests)
+npm publish --access public
+```
+
+If you prefer to publish under your own npm scope, update `"name"` in `package.json` to `"@your-username/country-guesser"` (and optionally add `"author"` and `"repository"` fields).
+
+## License
+
+MIT
+

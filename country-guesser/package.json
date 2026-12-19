@@ -1,8 +1,9 @@
 {
   "name": "country-guesser",
   "version": "1.0.0",
-  "description": "A lightweight, zero-dependency TypeScript/JavaScript game engine for guessing countries and nations with distance, compass direction, proximity scoring, and event emission.",
+  "description": "A zero-dependency TypeScript/JavaScript game engine for guessing countries, nations (204 entries in EN/CA/HE), and municipalities of Catalonia (947 entries) with distance, compass bearing, proximity scoring, and events.",
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,15 +13,24 @@
       "import": "./dist/index.js"
     },
     "./countries.json": "./dist/countries.json",
-    "./catalonia-municipalities.json": "./dist/catalonia-municipalities.json"
+    "./catalonia-municipalities.json": "./dist/catalonia-municipalities.json",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.copyFileSync('src/countries.json','dist/countries.json'); fs.copyFileSync('src/catalonia-municipalities.json','dist/catalonia-municipalities.json');\"",
-    "prepublishOnly": "npm run build"
+    "clean": "node -e \"import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "npm run clean && tsc -p tsconfig.json && node scripts/copy-data.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/smoke-test.mjs",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
   },
   "keywords": [
     "country-guesser",
@@ -32,10 +42,15 @@
     "scotland",
     "wales",
     "catalonia",
-    "euskal-herria"
+    "catalunya",
+    "municipis",
+    "euskal-herria",
+    "i18n",
+    "catalan",
+    "hebrew"
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18.20.0"
   }
 }

@@ -1,0 +1,6 @@
+src/
+scripts/
+tsconfig.json
+*.log
+*.tgz
+.DS_Store
