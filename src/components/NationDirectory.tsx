@@ -1,13 +1,22 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { Country } from '../../country-guesser/src/index.ts';
+import {
+  getLocalizedCountryName,
+  type Country,
+  type Language,
+} from '../../country-guesser/src/index.ts';
 
 interface NationDirectoryProps {
   countries: Country[];
+  language?: Language;
   onPlayTarget: (countryName: string) => void;
 }
 
-export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProps) {
+export function NationDirectory({
+  countries,
+  language = 'en',
+  onPlayTarget,
+}: NationDirectoryProps) {
   const [query, setQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<string>('All');
 
@@ -28,6 +37,7 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
         country.name.toLowerCase().includes(q) ||
         country.code.toLowerCase().includes(q) ||
         country.translations?.ca?.toLowerCase().includes(q) ||
+        country.translations?.he?.toLowerCase().includes(q) ||
         country.aliases?.some((a) => a.toLowerCase().includes(q))
       );
     });
@@ -94,11 +104,22 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="truncate text-sm font-medium text-slate-900">
-                    {country.name}
+                  <span
+                    dir={language === 'he' ? 'rtl' : 'ltr'}
+                    className="truncate text-sm font-medium text-slate-900"
+                  >
+                    {getLocalizedCountryName(country, language)}
                   </span>
-                  {country.translations?.ca && country.translations.ca !== country.name && (
+                  {language !== 'en' && (
+                    <span className="text-xs text-slate-500">· {country.name}</span>
+                  )}
+                  {language !== 'ca' && country.translations?.ca && country.translations.ca !== country.name && (
                     <span className="text-xs text-slate-500">· {country.translations.ca}</span>
+                  )}
+                  {language !== 'he' && country.translations?.he && (
+                    <span dir="rtl" className="text-xs text-slate-500">
+                      · {country.translations.he}
+                    </span>
                   )}
                   {country.featured && (
                     <span className="text-xs font-medium text-blue-700">· Featured</span>
@@ -150,10 +171,22 @@ export function NationDirectory({ countries, onPlayTarget }: NationDirectoryProp
               filtered.map((country) => (
                 <tr key={country.code} className="hover:bg-slate-50">
                   <td className="px-6 py-3 font-medium text-slate-900">
-                    <span>{country.name}</span>
-                    {country.translations?.ca && country.translations.ca !== country.name && (
+                    <span dir={language === 'he' ? 'rtl' : 'ltr'}>
+                      {getLocalizedCountryName(country, language)}
+                    </span>
+                    {language !== 'en' && (
+                      <span className="ml-2 text-xs font-normal text-slate-500">
+                        · {country.name}
+                      </span>
+                    )}
+                    {language !== 'ca' && country.translations?.ca && country.translations.ca !== country.name && (
                       <span className="ml-2 text-xs font-normal text-slate-500">
                         · {country.translations.ca}
+                      </span>
+                    )}
+                    {language !== 'he' && country.translations?.he && (
+                      <span dir="rtl" className="ml-2 text-xs font-normal text-slate-500">
+                        · {country.translations.he}
                       </span>
                     )}
                     {country.featured && (

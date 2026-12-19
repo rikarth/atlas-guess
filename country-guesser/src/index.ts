@@ -8,6 +8,7 @@ export {
   calculateProximityPercentage,
   calculateRelativePosition,
   formatDistance,
+  getLocalizedCountryName,
 } from './geo.js';
 export type {
   CardinalDirection,
@@ -21,6 +22,7 @@ export type {
   GameStatus,
   GuessEventPayload,
   GuessResult,
+  Language,
   LoseEventPayload,
   RelativePosition,
   WinEventPayload,

@@ -1,5 +1,7 @@
 export type DistanceUnit = 'km' | 'miles';
 
+export type Language = 'en' | 'ca' | 'he';
+
 export type CardinalDirection =
   | 'N'
   | 'NE'
@@ -31,6 +33,7 @@ export interface Country {
   aliases?: string[];
   translations?: {
     ca?: string;
+    he?: string;
     [lang: string]: string | undefined;
   };
   featured?: boolean;
@@ -38,7 +41,7 @@ export interface Country {
 
 export interface CountryGuesserOptions {
   /**
-   * Optional target country name or ISO/nation code.
+   * Optional target country name or ISO/nation code (supports English, Catalan, and Hebrew).
    * If omitted, a random country/nation from the dataset is selected.
    */
   targetCountry?: string;
@@ -52,6 +55,11 @@ export interface CountryGuesserOptions {
    */
   unit?: DistanceUnit;
   /**
+   * Output language for country display names and relative position descriptions ('en' | 'ca' | 'he').
+   * Defaults to 'en'.
+   */
+  language?: Language;
+  /**
    * Optional custom dataset of countries/nations. Defaults to the built-in countries.json.
    */
   countries?: Country[];
@@ -60,17 +68,21 @@ export interface CountryGuesserOptions {
 export interface RelativePosition {
   /** Short compass code, e.g. 'NW', or null when exact match */
   direction: CardinalDirection | null;
-  /** Full compass direction name, e.g. 'NorthWest', or null when exact match */
+  /** Full compass direction name in English, e.g. 'NorthWest', or null when exact match */
   directionName: CardinalDirectionName | null;
+  /** Localized compass direction label for the configured language, or null when exact match */
+  directionLabel?: string | null;
   /** Initial bearing in degrees (0-360, clockwise from North) from guessedCountry to targetCountry */
   bearingDegrees: number | null;
-  /** Human-readable relative position description */
+  /** Human-readable relative position description in the configured language */
   description: string;
 }
 
 export interface GuessResult {
   guessNumber: number;
   guessedCountry: Country;
+  guessedDisplayName: string;
+  language: Language;
   isCorrect: boolean;
   distance: number;
   unit: DistanceUnit;

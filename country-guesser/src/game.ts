@@ -4,6 +4,7 @@ import {
   calculateProximityPercentage,
   calculateRelativePosition,
   formatDistance,
+  getLocalizedCountryName,
 } from './geo.js';
 import type {
   Country,
@@ -15,9 +16,12 @@ import type {
   GameStatus,
   GuessEventPayload,
   GuessResult,
+  Language,
   LoseEventPayload,
   WinEventPayload,
 } from './types.js';
+
+const SUPPORTED_LANGUAGES: ReadonlySet<Language> = new Set(['en', 'ca', 'he']);
 
 function normalizeKey(value: string): string {
   return value
@@ -34,6 +38,7 @@ export class CountryGuesser {
   private readonly targetCountry: Country;
   private readonly maxGuessTries: number | null;
   private unit: DistanceUnit;
+  private language: Language;
   private status: GameStatus = 'playing';
   private attempts: GuessResult[] = [];
   private listeners: {
@@ -84,6 +89,11 @@ export class CountryGuesser {
       throw new Error("unit must be either 'km' or 'miles'.");
     }
 
+    this.language = options.language ?? 'en';
+    if (!SUPPORTED_LANGUAGES.has(this.language)) {
+      throw new Error("language must be 'en', 'ca', or 'he'.");
+    }
+
     if (options.targetCountry && options.targetCountry.trim().length > 0) {
       const matched = this.findCountry(options.targetCountry);
       if (!matched) {
@@ -132,7 +142,11 @@ export class CountryGuesser {
         );
 
     const distance = formatDistance(distanceKm, this.unit);
-    const relativePosition = calculateRelativePosition(guessedCountry, this.targetCountry);
+    const relativePosition = calculateRelativePosition(
+      guessedCountry,
+      this.targetCountry,
+      this.language,
+    );
     const proximityPercentage = calculateProximityPercentage(distanceKm, isCorrect);
     const guessNumber = this.attempts.length + 1;
 
@@ -150,6 +164,8 @@ export class CountryGuesser {
     const result: GuessResult = {
       guessNumber,
       guessedCountry,
+      guessedDisplayName: this.getCountryName(guessedCountry),
+      language: this.language,
       isCorrect,
       distance,
       unit: this.unit,
@@ -238,6 +254,21 @@ export class CountryGuesser {
 
   public getUnit(): DistanceUnit {
     return this.unit;
+  }
+
+  public setLanguage(language: Language): void {
+    if (!SUPPORTED_LANGUAGES.has(language)) {
+      throw new Error("language must be 'en', 'ca', or 'he'.");
+    }
+    this.language = language;
+  }
+
+  public getLanguage(): Language {
+    return this.language;
+  }
+
+  public getCountryName(country: Country, language: Language = this.language): string {
+    return getLocalizedCountryName(country, language);
   }
 
   public getStatus(): GameStatus {

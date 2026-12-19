@@ -1,12 +1,18 @@
 import { ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
 import { useState } from 'react';
-import type { Country, DistanceUnit } from '../../country-guesser/src/index.ts';
+import {
+  getLocalizedCountryName,
+  type Country,
+  type DistanceUnit,
+  type Language,
+} from '../../country-guesser/src/index.ts';
 
 interface GameControlsPanelProps {
   countries: Country[];
   targetMode: 'random' | 'specific';
   selectedTargetCode: string;
   unit: DistanceUnit;
+  language: Language;
   limitMode: 'unlimited' | 'limited';
   maxTriesInput: number;
   soundEnabled: boolean;
@@ -14,6 +20,7 @@ interface GameControlsPanelProps {
   onTargetModeChange: (mode: 'random' | 'specific') => void;
   onSelectedTargetChange: (code: string) => void;
   onUnitChange: (unit: DistanceUnit) => void;
+  onLanguageChange: (language: Language) => void;
   onLimitModeChange: (mode: 'unlimited' | 'limited') => void;
   onMaxTriesChange: (tries: number) => void;
   onToggleSound: () => void;
@@ -26,6 +33,7 @@ export function GameControlsPanel({
   targetMode,
   selectedTargetCode,
   unit,
+  language,
   limitMode,
   maxTriesInput,
   soundEnabled,
@@ -33,6 +41,7 @@ export function GameControlsPanel({
   onTargetModeChange,
   onSelectedTargetChange,
   onUnitChange,
+  onLanguageChange,
   onLimitModeChange,
   onMaxTriesChange,
   onToggleSound,
@@ -44,7 +53,7 @@ export function GameControlsPanel({
 
   const summaryLabel = `${targetMode === 'random' ? 'Random' : selectedTargetCode} · ${
     limitMode === 'unlimited' ? 'Unlimited' : `${maxTriesInput} ${maxTriesInput === 1 ? 'try' : 'tries'}`
-  } · ${unit}`;
+  } · ${unit} · ${language.toUpperCase()}`;
 
   return (
     <section
@@ -128,7 +137,7 @@ export function GameControlsPanel({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
           {/* Target Country Option */}
           <div>
             <label className="block text-xs font-semibold text-slate-700">
@@ -170,14 +179,14 @@ export function GameControlsPanel({
                   <optgroup label="Featured Nations">
                     {featuredNations.map((c) => (
                       <option key={`feat-${c.code}`} value={c.name}>
-                        {c.name} ({c.code})
+                        {getLocalizedCountryName(c, language)} ({c.code})
                       </option>
                     ))}
                   </optgroup>
                   <optgroup label="All Countries & Nations">
                     {countries.map((c) => (
                       <option key={c.code} value={c.name}>
-                        {c.name} ({c.code})
+                        {getLocalizedCountryName(c, language)} ({c.code})
                       </option>
                     ))}
                   </optgroup>
@@ -280,6 +289,39 @@ export function GameControlsPanel({
             <p className="mt-2.5 text-xs text-slate-500">
               Calls <span className="font-mono">game.setUnit('{unit}')</span> immediately for next
               guesses and round resets.
+            </p>
+          </div>
+
+          {/* Language Option */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Language (<span className="font-mono font-normal">language</span>)
+            </label>
+            <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 md:rounded-lg">
+              {(
+                [
+                  { code: 'en', label: 'EN' },
+                  { code: 'ca', label: 'Català' },
+                  { code: 'he', label: 'עברית' },
+                ] as const
+              ).map(({ code, label }) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => onLanguageChange(code)}
+                  className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-medium transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
+                    language === code
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2.5 text-xs text-slate-500">
+              Calls <span className="font-mono">game.setLanguage('{language}')</span> for names and
+              directions.
             </p>
           </div>
         </div>

@@ -101,7 +101,10 @@ export function CompassRose({ latestGuess }: CompassRoseProps) {
         ) : isWin ? (
           <div>
             <p className="text-sm font-semibold text-emerald-700">Target Located · 100% Proximity</p>
-            <p className="mt-1 text-sm text-slate-700">
+            <p
+              dir={latestGuess.language === 'he' ? 'rtl' : 'ltr'}
+              className="mt-1 text-sm text-slate-700"
+            >
               {latestGuess.relativePosition.description}
             </p>
             <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
@@ -111,12 +114,19 @@ export function CompassRose({ latestGuess }: CompassRoseProps) {
         ) : (
           <div>
             <p className="text-sm font-semibold text-slate-900">
-              {latestGuess.relativePosition.directionName} ({direction}) ·{' '}
+              <span dir={latestGuess.language === 'he' ? 'rtl' : 'ltr'}>
+                {latestGuess.relativePosition.directionLabel ??
+                  latestGuess.relativePosition.directionName}
+              </span>{' '}
+              ({direction}) ·{' '}
               <span className="font-mono tabular-nums text-blue-700">
                 {bearing !== null ? `${bearing.toFixed(1)}°` : '—'}
               </span>
             </p>
-            <p className="mt-1 text-sm text-slate-700">
+            <p
+              dir={latestGuess.language === 'he' ? 'rtl' : 'ltr'}
+              className="mt-1 text-sm text-slate-700"
+            >
               {latestGuess.relativePosition.description}
             </p>
             <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">

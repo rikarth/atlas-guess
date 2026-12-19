@@ -20,10 +20,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CountryGuesser,
   countries,
+  getLocalizedCountryName,
   type CardinalDirection,
   type DistanceUnit,
   type GameStatus,
   type GuessResult,
+  type Language,
 } from '../country-guesser/src/index.ts';
 import { CompassRose } from './components/CompassRose.tsx';
 import { EventStreamPanel, type LoggedGameEvent } from './components/EventStreamPanel.tsx';
@@ -60,6 +62,7 @@ export default function App() {
   const [targetMode, setTargetMode] = useState<'random' | 'specific'>('random');
   const [selectedTargetName, setSelectedTargetName] = useState<string>('Scotland');
   const [unit, setUnit] = useState<DistanceUnit>('km');
+  const [language, setLanguage] = useState<Language>('en');
   const [limitMode, setLimitMode] = useState<'unlimited' | 'limited'>('limited');
   const [maxTriesInput, setMaxTriesInput] = useState<number>(6);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
@@ -90,17 +93,20 @@ export default function App() {
       nextLimitMode?: 'unlimited' | 'limited';
       nextMaxTries?: number;
       nextUnit?: DistanceUnit;
+      nextLanguage?: Language;
     }) => {
       const effectiveMode = overrides?.mode ?? targetMode;
       const effectiveTarget = overrides?.targetName ?? selectedTargetName;
       const effectiveLimitMode = overrides?.nextLimitMode ?? limitMode;
       const effectiveMaxTries = overrides?.nextMaxTries ?? maxTriesInput;
       const effectiveUnit = overrides?.nextUnit ?? unit;
+      const effectiveLanguage = overrides?.nextLanguage ?? language;
 
       const game = new CountryGuesser({
         targetCountry: effectiveMode === 'specific' ? effectiveTarget : undefined,
         maxGuessTries: effectiveLimitMode === 'limited' ? effectiveMaxTries : undefined,
         unit: effectiveUnit,
+        language: effectiveLanguage,
       });
 
       game.on('guess', (payload) => {
@@ -174,7 +180,7 @@ export default function App() {
       setErrorMessage(null);
       setDropdownOpen(false);
     },
-    [limitMode, maxTriesInput, selectedTargetName, targetMode, unit],
+    [language, limitMode, maxTriesInput, selectedTargetName, targetMode, unit],
   );
 
   // Initialize first round on mount
@@ -228,6 +234,13 @@ export default function App() {
     setUnit(nextUnit);
     if (gameRef.current) {
       gameRef.current.setUnit(nextUnit);
+    }
+  };
+
+  const handleLanguageChange = (nextLanguage: Language) => {
+    setLanguage(nextLanguage);
+    if (gameRef.current) {
+      gameRef.current.setLanguage(nextLanguage);
     }
   };
 
@@ -418,6 +431,7 @@ export default function App() {
           targetMode={targetMode}
           selectedTargetCode={selectedTargetName}
           unit={unit}
+          language={language}
           limitMode={limitMode}
           maxTriesInput={maxTriesInput}
           soundEnabled={soundEnabled}
@@ -425,6 +439,7 @@ export default function App() {
           onTargetModeChange={setTargetMode}
           onSelectedTargetChange={setSelectedTargetName}
           onUnitChange={handleUnitChange}
+          onLanguageChange={handleLanguageChange}
           onLimitModeChange={setLimitMode}
           onMaxTriesChange={setMaxTriesInput}
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
@@ -454,11 +469,22 @@ export default function App() {
                     )}
                     <div>
                       <p className="text-sm font-semibold">
-                        {status === 'won'
-                          ? `You found ${targetCountry.name} in ${attempts.length} ${
-                              attempts.length === 1 ? 'guess' : 'guesses'
-                            }`
-                          : `Out of tries — the target nation was ${targetCountry.name}`}
+                        {status === 'won' ? (
+                          <>
+                            You found{' '}
+                            <span dir={language === 'he' ? 'rtl' : 'ltr'}>
+                              {getLocalizedCountryName(targetCountry, language)}
+                            </span>{' '}
+                            in {attempts.length} {attempts.length === 1 ? 'guess' : 'guesses'}
+                          </>
+                        ) : (
+                          <>
+                            Out of tries — the target nation was{' '}
+                            <span dir={language === 'he' ? 'rtl' : 'ltr'}>
+                              {getLocalizedCountryName(targetCountry, language)}
+                            </span>
+                          </>
+                        )}
                       </p>
                       <p className="mt-0.5 text-xs opacity-85">
                         {status === 'won'
@@ -500,9 +526,14 @@ export default function App() {
                         if (errorMessage) setErrorMessage(null);
                       }}
                       onKeyDown={handleInputKeyDown}
+                      dir={language === 'he' ? 'rtl' : 'ltr'}
                       placeholder={
                         status === 'playing'
-                          ? 'Type country or nation (e.g. Scotland, Japan)...'
+                          ? language === 'ca'
+                            ? 'Escriu un país o nació (ex. Escòcia, Japó)...'
+                            : language === 'he'
+                              ? 'הקלד מדינה או אומה (למשל סקוטלנד, יפן)...'
+                              : 'Type country or nation (e.g. Scotland, Japan)...'
                           : 'Round complete — tap Play Again'
                       }
                       autoComplete="off"
@@ -519,6 +550,7 @@ export default function App() {
                         {suggestions.map((item, idx) => {
                           const alreadyGuessed = guessedCodes.has(item.code);
                           const isHighlighted = idx === highlightedIndex;
+                          const displayName = getLocalizedCountryName(item, language);
                           return (
                             <li key={item.code}>
                               <button
@@ -532,7 +564,12 @@ export default function App() {
                                 }`}
                               >
                                 <span className="truncate font-medium">
-                                  {item.name}
+                                  <span dir={language === 'he' ? 'rtl' : 'ltr'}>{displayName}</span>
+                                  {language !== 'en' && (
+                                    <span className="ml-2 text-xs font-normal text-slate-400">
+                                      {item.name}
+                                    </span>
+                                  )}
                                   {item.featured && (
                                     <span className="ml-2 text-xs font-normal text-blue-700">
                                       · Featured
@@ -568,17 +605,22 @@ export default function App() {
                 {/* Quick-test featured nations bar (scrollable rail on mobile) */}
                 <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 text-xs text-slate-500 sm:flex-wrap sm:overflow-visible">
                   <span className="shrink-0">Quick:</span>
-                  {['Scotland', 'Wales', 'Catalonia', 'Euskal Herria'].map((nation) => (
-                    <button
-                      key={nation}
-                      type="button"
-                      disabled={status !== 'playing'}
-                      onClick={() => submitGuess(nation)}
-                      className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:rounded-md sm:px-2.5 sm:py-1 whitespace-nowrap shrink-0"
-                    >
-                      {nation}
-                    </button>
-                  ))}
+                  {['Scotland', 'Wales', 'Catalonia', 'Euskal Herria'].map((nation) => {
+                    const entry = countries.find((c) => c.name === nation);
+                    const label = entry ? getLocalizedCountryName(entry, language) : nation;
+                    return (
+                      <button
+                        key={nation}
+                        type="button"
+                        disabled={status !== 'playing'}
+                        onClick={() => submitGuess(nation)}
+                        dir={language === 'he' ? 'rtl' : 'ltr'}
+                        className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:rounded-md sm:px-2.5 sm:py-1 whitespace-nowrap shrink-0"
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {errorMessage && (
@@ -600,6 +642,7 @@ export default function App() {
               targetCountry={targetCountry}
               status={status}
               revealTarget={revealTarget}
+              language={language}
             />
 
             {/* Guess History (mobile-first cards + desktop table) */}
@@ -632,8 +675,11 @@ export default function App() {
                             <span className="font-mono text-xs tabular-nums text-slate-400">
                               #{attempt.guessNumber}
                             </span>
-                            <span className="truncate text-sm font-semibold text-slate-900">
-                              {attempt.guessedCountry.name}
+                            <span
+                              dir={attempt.language === 'he' ? 'rtl' : 'ltr'}
+                              className="truncate text-sm font-semibold text-slate-900"
+                            >
+                              {attempt.guessedDisplayName}
                             </span>
                           </div>
                           <span className="font-mono text-xs font-semibold tabular-nums text-slate-900 whitespace-nowrap shrink-0">
@@ -644,10 +690,13 @@ export default function App() {
                         <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-600">
                           <div className="flex items-center gap-1.5">
                             <DirectionArrow direction={attempt.relativePosition.direction} />
-                            <span>
+                            <span dir={attempt.language === 'he' ? 'rtl' : 'ltr'}>
                               {attempt.isCorrect
                                 ? 'Exact Match'
-                                : `${attempt.relativePosition.directionName} (${attempt.relativePosition.bearingDegrees?.toFixed(0)}°)`}
+                                : `${
+                                    attempt.relativePosition.directionLabel ??
+                                    attempt.relativePosition.directionName
+                                  } (${attempt.relativePosition.bearingDegrees?.toFixed(0)}°)`}
                             </span>
                           </div>
                           <span className="font-mono tabular-nums text-slate-700">
@@ -692,8 +741,11 @@ export default function App() {
                             <td className="px-5 py-3 font-mono text-xs tabular-nums text-slate-500">
                               {attempt.guessNumber}
                             </td>
-                            <td className="px-4 py-3 font-medium text-slate-900">
-                              {attempt.guessedCountry.name}
+                            <td
+                              dir={attempt.language === 'he' ? 'rtl' : 'ltr'}
+                              className="px-4 py-3 font-medium text-slate-900"
+                            >
+                              {attempt.guessedDisplayName}
                             </td>
                             <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
                               {attempt.distance.toLocaleString()} {attempt.unit}
@@ -701,10 +753,13 @@ export default function App() {
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2 text-xs text-slate-700">
                                 <DirectionArrow direction={attempt.relativePosition.direction} />
-                                <span>
+                                <span dir={attempt.language === 'he' ? 'rtl' : 'ltr'}>
                                   {attempt.isCorrect
                                     ? 'Exact Match'
-                                    : `${attempt.relativePosition.directionName} (${attempt.relativePosition.bearingDegrees?.toFixed(0)}°)`}
+                                    : `${
+                                        attempt.relativePosition.directionLabel ??
+                                        attempt.relativePosition.directionName
+                                      } (${attempt.relativePosition.bearingDegrees?.toFixed(0)}°)`}
                                 </span>
                               </div>
                             </td>
@@ -744,7 +799,11 @@ export default function App() {
         </div>
 
         {/* Nation Directory Explorer */}
-        <NationDirectory countries={countries} onPlayTarget={handleQuickPlayTarget} />
+        <NationDirectory
+          countries={countries}
+          language={language}
+          onPlayTarget={handleQuickPlayTarget}
+        />
 
         {/* NPM Package Usage Docs */}
         <LibraryApiDocs />

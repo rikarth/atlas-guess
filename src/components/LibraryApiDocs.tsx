@@ -8,6 +8,7 @@ const game = new CountryGuesser({
   targetCountry: 'Scotland', // omit for a random country/nation
   maxGuessTries: 6,          // omit for unlimited tries
   unit: 'km',                // 'km' or 'miles'
+  language: 'ca',            // 'en' | 'ca' | 'he'
 });
 
 // 2. Subscribe to real-time library output events
@@ -103,10 +104,12 @@ export function LibraryApiDocs() {
               </div>
               <div className="py-2.5">
                 <dt className="font-mono font-semibold text-slate-800">
-                  setUnit(&apos;km&apos; | &apos;miles&apos;)
+                  setUnit(&apos;km&apos; | &apos;miles&apos;) / setLanguage(&apos;en&apos; | &apos;ca&apos; | &apos;he&apos;)
                 </dt>
                 <dd className="mt-1 text-slate-600">
-                  Switches distance calculation output unit between kilometers and statute miles.
+                  Switches distance unit and output language (English, Catalan, or Hebrew) for
+                  localized country names via <span className="font-mono">getCountryName</span> and
+                  compass descriptions.
                 </dd>
               </div>
               <div className="py-2.5">
@@ -122,8 +125,10 @@ export function LibraryApiDocs() {
                   countries.json
                 </dt>
                 <dd className="mt-1 text-slate-600">
-                  Exported dataset containing all UN states plus Scotland, Wales, Catalonia, and
-                  Euskal Herria with local aliases.
+                  Exported dataset with 204 entries (all UN states plus Greenland, Hong Kong, Saint
+                  Helena, Scotland, Wales, Catalonia, and Euskal Herria) with{' '}
+                  <span className="font-mono">translations: &#123; ca, he &#125;</span> and local
+                  aliases.
                 </dd>
               </div>
             </dl>

@@ -1,4 +1,10 @@
-import type { Country, GameStatus, GuessResult } from '../../country-guesser/src/index.ts';
+import {
+  getLocalizedCountryName,
+  type Country,
+  type GameStatus,
+  type GuessResult,
+  type Language,
+} from '../../country-guesser/src/index.ts';
 import {
   COUNTRY_BORDER_PATHS,
   LAND_PATHS,
@@ -13,6 +19,7 @@ interface WorldCoordinateMapProps {
   targetCountry: Country;
   status: GameStatus;
   revealTarget: boolean;
+  language?: Language;
 }
 
 function getMarkerColors(proximity: number, isCorrect: boolean): { fill: string; ring: string } {
@@ -76,6 +83,7 @@ export function WorldCoordinateMap({
   targetCountry,
   status,
   revealTarget,
+  language = 'en',
 }: WorldCoordinateMapProps) {
   const attemptByCode = new Map<string, GuessResult>();
   for (const attempt of attempts) {
@@ -89,8 +97,10 @@ export function WorldCoordinateMap({
   const lonLines = [-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150];
   const latLines = [-45, -30, 0, 30, 60];
 
-  const bubbleLabel = `Target: ${targetCountry.name}`;
-  const bubbleWidth = Math.max(88, bubbleLabel.length * 6.4 + 22);
+  const localizedTarget = getLocalizedCountryName(targetCountry, language);
+  const targetPrefix = language === 'ca' ? 'Objectiu' : language === 'he' ? 'יעד' : 'Target';
+  const bubbleLabel = `${targetPrefix}: ${localizedTarget}`;
+  const bubbleWidth = Math.max(92, bubbleLabel.length * (language === 'he' ? 7 : 6.4) + 24);
   const bubbleHeight = 24;
   const placeLeft = targetPoint.x + bubbleWidth + 16 > MAP_WIDTH;
   const bubbleX = placeLeft
@@ -493,6 +503,7 @@ export function WorldCoordinateMap({
                   x={bubbleX + bubbleWidth / 2}
                   y={bubbleY + 15.5}
                   textAnchor="middle"
+                  direction={language === 'he' ? 'rtl' : 'ltr'}
                   className="fill-slate-900 text-[10.5px] font-bold"
                 >
                   {bubbleLabel}
