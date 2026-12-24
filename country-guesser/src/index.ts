@@ -21,6 +21,7 @@ export type {
   CardinalDirectionName,
   Country,
   CountryGuesserOptions,
+  DifficultyLevel,
   DistanceUnit,
   GameEventListener,
   GameEventMap,

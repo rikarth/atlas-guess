@@ -86,6 +86,12 @@ export interface CountryGuesserOptions {
    */
   maxDistanceKm?: number;
   /**
+   * Optional difficulty filter (levels 1 to 5).
+   * If omitted, empty ([]), or containing all 5 levels, all entries are used.
+   * Otherwise only entries matching the selected difficulty levels are used.
+   */
+  difficulties?: DifficultyLevel[];
+  /**
    * Optional custom dataset of countries/nations/municipalities. Defaults to the selected mode's built-in dataset.
    */
   countries?: Country[];

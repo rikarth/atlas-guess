@@ -25,6 +25,7 @@ import {
   getLocalizedCountryName,
   israelMunicipalities,
   type CardinalDirection,
+  type DifficultyLevel,
   type DistanceUnit,
   type GameMode,
   type GameStatus,
@@ -68,6 +69,7 @@ export default function App() {
   const [gameMode, setGameMode] = useState<GameMode>('world');
   const [targetMode, setTargetMode] = useState<'random' | 'specific'>('random');
   const [selectedTargetName, setSelectedTargetName] = useState<string>('Scotland');
+  const [selectedDifficulties, setSelectedDifficulties] = useState<DifficultyLevel[]>([]);
   const [unit, setUnit] = useState<DistanceUnit>('km');
   const [language, setLanguage] = useState<Language>('en');
   const [limitMode, setLimitMode] = useState<'unlimited' | 'limited'>('limited');
@@ -75,12 +77,22 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [revealTarget, setRevealTarget] = useState<boolean>(false);
 
-  const activeDataset = useMemo(() => {
+  const rawDataset = useMemo(() => {
     if (gameMode === 'catalonia') return cataloniaMunicipalities;
     if (gameMode === 'catalonia-comarques') return cataloniaComarques;
     if (gameMode === 'israel-municipalities') return israelMunicipalities;
     return countries;
   }, [gameMode]);
+
+  const activeDataset = useMemo(() => {
+    if (selectedDifficulties.length === 0 || selectedDifficulties.length === 5) {
+      return rawDataset;
+    }
+    const allowed = new Set(selectedDifficulties);
+    return rawDataset.filter(
+      (entry) => entry.difficulty !== undefined && allowed.has(entry.difficulty),
+    );
+  }, [rawDataset, selectedDifficulties]);
 
   const gameRef = useRef<CountryGuesser | null>(null);
   const [attempts, setAttempts] = useState<GuessResult[]>([]);
@@ -105,6 +117,7 @@ export default function App() {
       nextGameMode?: GameMode;
       mode?: 'random' | 'specific';
       targetName?: string;
+      nextDifficulties?: DifficultyLevel[];
       nextLimitMode?: 'unlimited' | 'limited';
       nextMaxTries?: number;
       nextUnit?: DistanceUnit;
@@ -112,14 +125,35 @@ export default function App() {
     }) => {
       const effectiveGameMode = overrides?.nextGameMode ?? gameMode;
       const effectiveMode = overrides?.mode ?? targetMode;
-      const effectiveTarget = overrides?.targetName ?? selectedTargetName;
+      const effectiveDifficulties = overrides?.nextDifficulties ?? selectedDifficulties;
       const effectiveLimitMode = overrides?.nextLimitMode ?? limitMode;
       const effectiveMaxTries = overrides?.nextMaxTries ?? maxTriesInput;
       const effectiveUnit = overrides?.nextUnit ?? unit;
       const effectiveLanguage = overrides?.nextLanguage ?? language;
 
+      const basePool =
+        effectiveGameMode === 'catalonia'
+          ? cataloniaMunicipalities
+          : effectiveGameMode === 'catalonia-comarques'
+            ? cataloniaComarques
+            : effectiveGameMode === 'israel-municipalities'
+              ? israelMunicipalities
+              : countries;
+      const filteredPool =
+        effectiveDifficulties.length === 0 || effectiveDifficulties.length === 5
+          ? basePool
+          : basePool.filter(
+              (c) => c.difficulty !== undefined && effectiveDifficulties.includes(c.difficulty),
+            );
+
+      const requestedTarget = overrides?.targetName ?? selectedTargetName;
+      const effectiveTarget = filteredPool.some((c) => c.name === requestedTarget)
+        ? requestedTarget
+        : filteredPool[0]?.name;
+
       const game = new CountryGuesser({
         mode: effectiveGameMode,
+        difficulties: effectiveDifficulties,
         targetCountry: effectiveMode === 'specific' ? effectiveTarget : undefined,
         maxGuessTries: effectiveLimitMode === 'limited' ? effectiveMaxTries : undefined,
         unit: effectiveUnit,
@@ -197,7 +231,16 @@ export default function App() {
       setErrorMessage(null);
       setDropdownOpen(false);
     },
-    [gameMode, language, limitMode, maxTriesInput, selectedTargetName, targetMode, unit],
+    [
+      gameMode,
+      language,
+      limitMode,
+      maxTriesInput,
+      selectedDifficulties,
+      selectedTargetName,
+      targetMode,
+      unit,
+    ],
   );
 
   // Initialize first round on mount
@@ -263,6 +306,22 @@ export default function App() {
       nextGameMode,
       mode: targetMode,
       targetName: defaultTarget,
+    });
+  };
+
+  const handleToggleDifficulty = (level: DifficultyLevel) => {
+    setSelectedDifficulties((prev) => {
+      const next = prev.includes(level)
+        ? prev.filter((l) => l !== level)
+        : [...prev, level].sort((a, b) => a - b);
+      const nextPool =
+        next.length === 0 || next.length === 5
+          ? rawDataset
+          : rawDataset.filter((c) => c.difficulty !== undefined && next.includes(c.difficulty));
+      if (nextPool.length > 0 && !nextPool.some((c) => c.name === selectedTargetName)) {
+        setSelectedTargetName(nextPool[0].name);
+      }
+      return next;
     });
   };
 
@@ -345,9 +404,19 @@ export default function App() {
   };
 
   const handleQuickPlayTarget = (countryName: string) => {
+    const entry = rawDataset.find((c) => c.name === countryName);
+    const shouldClearFilter =
+      selectedDifficulties.length > 0 &&
+      selectedDifficulties.length < 5 &&
+      entry?.difficulty !== undefined &&
+      !selectedDifficulties.includes(entry.difficulty);
+    const nextDifficulties = shouldClearFilter ? [] : selectedDifficulties;
+    if (shouldClearFilter) {
+      setSelectedDifficulties([]);
+    }
     setTargetMode('specific');
     setSelectedTargetName(countryName);
-    startNewRound({ mode: 'specific', targetName: countryName });
+    startNewRound({ mode: 'specific', targetName: countryName, nextDifficulties });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -540,9 +609,11 @@ export default function App() {
         {/* Library Configuration Controls */}
         <GameControlsPanel
           countries={activeDataset}
+          totalCount={rawDataset.length}
           mode={gameMode}
           targetMode={targetMode}
           selectedTargetCode={selectedTargetName}
+          selectedDifficulties={selectedDifficulties}
           unit={unit}
           language={language}
           limitMode={limitMode}
@@ -552,6 +623,7 @@ export default function App() {
           onModeChange={handleModeChange}
           onTargetModeChange={setTargetMode}
           onSelectedTargetChange={setSelectedTargetName}
+          onToggleDifficulty={handleToggleDifficulty}
           onUnitChange={handleUnitChange}
           onLanguageChange={handleLanguageChange}
           onLimitModeChange={setLimitMode}
@@ -761,29 +833,36 @@ export default function App() {
                 {/* Quick-test featured nations bar (scrollable rail on mobile) */}
                 <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 text-xs text-slate-500 sm:flex-wrap sm:overflow-visible">
                   <span className="shrink-0">Quick:</span>
-                  {(gameMode === 'catalonia-comarques'
-                    ? ['Barcelonès', 'Gironès', 'Segrià', 'Tarragonès', 'Osona']
-                    : gameMode === 'catalonia'
-                      ? ['Barcelona', 'Girona', 'Lleida', 'Tarragona', 'Reus']
-                      : gameMode === 'israel-municipalities'
-                        ? ['Jerusalem', 'Tel Aviv-Yafo', 'Haifa', 'Beer Sheva', 'Eilat']
-                        : ['Scotland', 'Wales', 'Catalonia', 'Euskal Herria']
-                  ).map((itemName) => {
-                    const entry = activeDataset.find((c) => c.name === itemName);
-                    const label = entry ? getLocalizedCountryName(entry, language) : itemName;
-                    return (
-                      <button
-                        key={itemName}
-                        type="button"
-                        disabled={status !== 'playing'}
-                        onClick={() => submitGuess(itemName)}
-                        dir={language === 'he' ? 'rtl' : 'ltr'}
-                        className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:rounded-md sm:px-2.5 sm:py-1 whitespace-nowrap shrink-0"
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+                  {(() => {
+                    const presets =
+                      gameMode === 'catalonia-comarques'
+                        ? ['Barcelonès', 'Gironès', 'Segrià', 'Tarragonès', 'Osona']
+                        : gameMode === 'catalonia'
+                          ? ['Barcelona', 'Girona', 'Lleida', 'Tarragona', 'Reus']
+                          : gameMode === 'israel-municipalities'
+                            ? ['Jerusalem', 'Tel Aviv-Yafo', 'Haifa', 'Beer Sheva', 'Eilat']
+                            : ['Scotland', 'Wales', 'Catalonia', 'Euskal Herria'];
+                    const livePool = gameRef.current ? gameRef.current.getCountries() : activeDataset;
+                    const available = presets.filter((n) => livePool.some((c) => c.name === n));
+                    const quickList =
+                      available.length > 0 ? available : livePool.slice(0, 4).map((c) => c.name);
+                    return quickList.map((itemName) => {
+                      const entry = livePool.find((c) => c.name === itemName);
+                      const label = entry ? getLocalizedCountryName(entry, language) : itemName;
+                      return (
+                        <button
+                          key={itemName}
+                          type="button"
+                          disabled={status !== 'playing'}
+                          onClick={() => submitGuess(itemName)}
+                          dir={language === 'he' ? 'rtl' : 'ltr'}
+                          className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-0 sm:rounded-md sm:px-2.5 sm:py-1 whitespace-nowrap shrink-0"
+                        >
+                          {label}
+                        </button>
+                      );
+                    });
+                  })()}
                 </div>
 
                 {errorMessage && (
@@ -1000,7 +1079,7 @@ export default function App() {
 
         {/* Nation / Municipality Directory Explorer */}
         <NationDirectory
-          countries={activeDataset}
+          countries={rawDataset}
           language={language}
           mode={gameMode}
           onPlayTarget={handleQuickPlayTarget}

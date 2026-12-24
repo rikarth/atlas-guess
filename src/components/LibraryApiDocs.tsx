@@ -6,6 +6,7 @@ const USAGE_SNIPPET = `import { CountryGuesser, countries } from 'country-guesse
 // 1. Initialize with optional targetCountry & optional maxGuessTries
 const game = new CountryGuesser({
   mode: 'world',             // 'world' | 'catalonia' | 'catalonia-comarques' | 'israel-municipalities'
+  difficulties: [1, 2],      // optional: omit, [], or [1,2,3,4,5] to use all entries
   targetCountry: 'Scotland', // omit for a random entry
   maxGuessTries: 6,          // omit for unlimited tries
   unit: 'km',                // 'km' or 'miles'

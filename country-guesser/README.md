@@ -48,6 +48,7 @@ game.guess('סקוטלנד');
   - `unit?: 'km' | 'miles'` — Distance unit (defaults to `'km'`).
   - `language?: 'en' | 'ca' | 'he'` — Output language for display names and compass descriptions (defaults to `'en'`).
   - `mode?: 'world' | 'catalonia' | 'catalonia-comarques' | 'israel-municipalities'` — Selects the world countries/nations dataset (204), Catalonia municipalities (947), Catalonia comarques (43), or well-known Israeli cities & towns (84).
+  - `difficulties?: (1 | 2 | 3 | 4 | 5)[]` — Optional difficulty filter. If omitted, empty (`[]`), or containing all 5 levels, all entries are used; otherwise only entries matching the specified levels are included.
   - `maxDistanceKm?: number` — Optional distance scale for proximity percentage (defaults to Earth's half-circumference in `'world'`, `312` km in `'catalonia'`, `275` km in `'catalonia-comarques'`, and `420` km in `'israel-municipalities'`).
   - `countries?: Country[]` — Optional custom dataset overriding the selected mode.
 - `game.guess(countryNameOrCode)` — Evaluates a guess, emits `'guess'` (and `'win'` or `'lose'`), and returns `GuessResult`.
@@ -55,6 +56,7 @@ game.guess('סקוטלנד');
 - `game.setUnit(unit)` / `getUnit()` — Switch between `'km'` and `'miles'`.
 - `game.setLanguage(language)` / `getLanguage()` — Switch between `'en'`, `'ca'`, and `'he'`.
 - `game.getMode()` — Returns `'world'`, `'catalonia'`, `'catalonia-comarques'`, or `'israel-municipalities'`.
+- `game.getDifficulties()` — Returns the active filtered difficulty levels (`[]` when all entries are used).
 - `game.getCountryName(country, language?)` — Return the localized display name for any entry.
 - `countries` — Exported array from `countries.json` with `translations: { ca, he }` and `difficulty: 1..5`.
 - `cataloniaMunicipalities` — Exported array of all 947 official municipalities of Catalonia from `catalonia-municipalities.json` with `difficulty: 1..5`.

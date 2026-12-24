@@ -143,7 +143,37 @@ assert.ok(ilGuess2.distance > 300);
 assert.ok(ilGuess2.proximityPercentage < 30);
 assert.equal(ilGame.guess('Haifa').isCorrect, true);
 
-// 8. Validation errors
+// 8. Difficulties filter (0 or all 5 = all entries; subset = only matching entries)
+const allByEmpty = new CountryGuesser({ mode: 'catalonia-comarques', difficulties: [] });
+assert.equal(allByEmpty.getCountries().length, 43);
+assert.deepEqual(allByEmpty.getDifficulties(), []);
+
+const allByFive = new CountryGuesser({
+  mode: 'catalonia-comarques',
+  difficulties: [1, 2, 3, 4, 5],
+});
+assert.equal(allByFive.getCountries().length, 43);
+assert.deepEqual(allByFive.getDifficulties(), []);
+
+const easyOnly = new CountryGuesser({
+  mode: 'catalonia-comarques',
+  difficulties: [1],
+});
+assert.deepEqual(easyOnly.getDifficulties(), [1]);
+assert.ok(easyOnly.getCountries().length > 0 && easyOnly.getCountries().length < 43);
+assert.ok(easyOnly.getCountries().every((c) => c.difficulty === 1));
+assert.ok(easyOnly.getCountries().some((c) => c.name === 'Barcelonès'));
+
+const multiDiff = new CountryGuesser({
+  mode: 'israel-municipalities',
+  difficulties: [5, 1, 1],
+});
+assert.deepEqual(multiDiff.getDifficulties(), [1, 5]);
+assert.ok(multiDiff.getCountries().every((c) => c.difficulty === 1 || c.difficulty === 5));
+assert.throws(() => new CountryGuesser({ difficulties: [6] }));
+assert.throws(() => new CountryGuesser({ difficulties: [0] }));
+
+// 9. Validation errors
 assert.throws(() => new CountryGuesser({ language: 'fr' }));
 assert.throws(() => new CountryGuesser({ mode: 'mars' }));
 assert.throws(() => new CountryGuesser({ maxGuessTries: 0 }));

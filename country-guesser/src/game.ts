@@ -15,6 +15,7 @@ import {
 import type {
   Country,
   CountryGuesserOptions,
+  DifficultyLevel,
   DistanceUnit,
   GameEventListener,
   GameEventMap,
@@ -50,6 +51,7 @@ export class CountryGuesser {
   private readonly mode: GameMode;
   private readonly maxDistanceKm: number | undefined;
   private readonly countries: Country[];
+  private readonly difficulties: DifficultyLevel[];
   private readonly lookupMap: Map<string, Country>;
   private readonly targetCountry: Country;
   private readonly maxGuessTries: number | null;
@@ -97,9 +99,38 @@ export class CountryGuesser {
           : this.mode === 'israel-municipalities'
             ? (defaultIsraelMunicipalities as Country[])
             : (defaultCountries as Country[]);
-    const dataset = options.countries ?? defaultDataset;
-    if (!Array.isArray(dataset) || dataset.length === 0) {
+    const baseDataset = options.countries ?? defaultDataset;
+    if (!Array.isArray(baseDataset) || baseDataset.length === 0) {
       throw new Error('CountryGuesser requires a non-empty dataset array.');
+    }
+
+    let activeDifficulties: DifficultyLevel[] = [];
+    if (options.difficulties !== undefined) {
+      if (!Array.isArray(options.difficulties)) {
+        throw new Error('difficulties must be an array of integers from 1 to 5.');
+      }
+      const deduped = new Set<DifficultyLevel>();
+      for (const lvl of options.difficulties) {
+        if (!Number.isInteger(lvl) || lvl < 1 || lvl > 5) {
+          throw new Error('Each difficulty level must be an integer from 1 to 5.');
+        }
+        deduped.add(lvl as DifficultyLevel);
+      }
+      activeDifficulties = Array.from(deduped).sort((a, b) => a - b);
+    }
+
+    // If none (0) or all 5 levels are selected, use all entries.
+    const filterByDifficulty = activeDifficulties.length > 0 && activeDifficulties.length < 5;
+    this.difficulties = filterByDifficulty ? activeDifficulties : [];
+    const allowedSet = filterByDifficulty ? new Set(activeDifficulties) : null;
+    const dataset = allowedSet
+      ? baseDataset.filter(
+          (entry) => entry.difficulty !== undefined && allowedSet.has(entry.difficulty),
+        )
+      : baseDataset;
+
+    if (dataset.length === 0) {
+      throw new Error('No entries match the selected difficulty levels.');
     }
 
     this.countries = dataset.map((country) => ({ ...country }));
@@ -321,6 +352,10 @@ export class CountryGuesser {
 
   public getMode(): GameMode {
     return this.mode;
+  }
+
+  public getDifficulties(): DifficultyLevel[] {
+    return [...this.difficulties];
   }
 
   public getCountryName(country: Country, language: Language = this.language): string {

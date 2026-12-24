@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   getLocalizedCountryName,
   type Country,
+  type DifficultyLevel,
   type DistanceUnit,
   type GameMode,
   type Language,
@@ -10,9 +11,11 @@ import {
 
 interface GameControlsPanelProps {
   countries: Country[];
+  totalCount: number;
   mode: GameMode;
   targetMode: 'random' | 'specific';
   selectedTargetCode: string;
+  selectedDifficulties: DifficultyLevel[];
   unit: DistanceUnit;
   language: Language;
   limitMode: 'unlimited' | 'limited';
@@ -22,6 +25,7 @@ interface GameControlsPanelProps {
   onModeChange: (mode: GameMode) => void;
   onTargetModeChange: (mode: 'random' | 'specific') => void;
   onSelectedTargetChange: (code: string) => void;
+  onToggleDifficulty: (level: DifficultyLevel) => void;
   onUnitChange: (unit: DistanceUnit) => void;
   onLanguageChange: (language: Language) => void;
   onLimitModeChange: (mode: 'unlimited' | 'limited') => void;
@@ -33,9 +37,11 @@ interface GameControlsPanelProps {
 
 export function GameControlsPanel({
   countries,
+  totalCount,
   mode,
   targetMode,
   selectedTargetCode,
+  selectedDifficulties,
   unit,
   language,
   limitMode,
@@ -45,6 +51,7 @@ export function GameControlsPanel({
   onModeChange,
   onTargetModeChange,
   onSelectedTargetChange,
+  onToggleDifficulty,
   onUnitChange,
   onLanguageChange,
   onLimitModeChange,
@@ -56,6 +63,18 @@ export function GameControlsPanel({
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const featuredNations = countries.filter((c) => c.featured);
 
+  const isAllDifficulty =
+    selectedDifficulties.length === 0 || selectedDifficulties.length === 5;
+  const sortedDifficulties = [...selectedDifficulties].sort((a, b) => a - b);
+
+  const difficultyAccent: Record<DifficultyLevel, string> = {
+    1: 'accent-emerald-600 text-emerald-700',
+    2: 'accent-teal-600 text-teal-700',
+    3: 'accent-amber-600 text-amber-700',
+    4: 'accent-orange-600 text-orange-700',
+    5: 'accent-rose-600 text-rose-700',
+  };
+
   const modeShortLabel: Record<GameMode, string> = {
     world: 'World',
     catalonia: 'Cat. Towns',
@@ -63,7 +82,9 @@ export function GameControlsPanel({
     'israel-municipalities': 'Israel',
   };
 
-  const summaryLabel = `${modeShortLabel[mode]} · ${
+  const diffSummary = isAllDifficulty ? 'All D' : `D${sortedDifficulties.join(',')}`;
+
+  const summaryLabel = `${modeShortLabel[mode]} · ${diffSummary} · ${
     targetMode === 'random' ? 'Random' : selectedTargetCode
   } · ${
     limitMode === 'unlimited' ? 'Unlimited' : `${maxTriesInput} ${maxTriesInput === 1 ? 'try' : 'tries'}`
@@ -180,6 +201,46 @@ export function GameControlsPanel({
           </div>
         </div>
 
+        <div className="mt-4 flex flex-col gap-2 border-b border-slate-100 pb-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="text-xs font-semibold text-slate-700">
+            Difficulty (<span className="font-mono font-normal">difficulties</span>)
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <div
+              role="group"
+              aria-label="Select difficulty levels"
+              className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center"
+            >
+              {([1, 2, 3, 4, 5] as const).map((level) => {
+                const checked = selectedDifficulties.includes(level);
+                return (
+                  <label
+                    key={level}
+                    className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors select-none md:min-h-[32px] md:px-3 whitespace-nowrap shrink-0 ${
+                      checked
+                        ? 'border-slate-900 bg-slate-50 text-slate-900'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => onToggleDifficulty(level)}
+                      className={`h-3.5 w-3.5 rounded ${difficultyAccent[level]}`}
+                    />
+                    <span className="font-mono tabular-nums">{level}</span>
+                  </label>
+                );
+              })}
+            </div>
+            <span className="text-xs text-slate-500">
+              {isAllDifficulty
+                ? `All entries active (${totalCount} — check 1–4 levels to filter)`
+                : `${countries.length} of ${totalCount} entries (levels ${sortedDifficulties.join(', ')})`}
+            </span>
+          </div>
+        </div>
+
         <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
           {/* Target Country / Municipality / Comarca Option */}
           <div>
@@ -265,12 +326,12 @@ export function GameControlsPanel({
             ) : (
               <p className="mt-2.5 text-xs text-slate-500">
                 {mode === 'catalonia-comarques'
-                  ? `Randomly chosen from all ${countries.length} official comarques of Catalonia.`
+                  ? `Randomly chosen from ${countries.length}${isAllDifficulty ? ' official' : ' filtered'} comarques of Catalonia.`
                   : mode === 'catalonia'
-                    ? `Randomly chosen from all ${countries.length} municipalities of Catalonia.`
+                    ? `Randomly chosen from ${countries.length}${isAllDifficulty ? ' official' : ' filtered'} municipalities of Catalonia.`
                     : mode === 'israel-municipalities'
-                      ? `Randomly chosen from ${countries.length} well-known cities & towns of Israel.`
-                      : `Omitted from options — randomly chosen from all ${countries.length} countries & nations.`}
+                      ? `Randomly chosen from ${countries.length}${isAllDifficulty ? ' well-known' : ' filtered'} cities & towns of Israel.`
+                      : `Omitted from options — randomly chosen from ${countries.length}${isAllDifficulty ? ' all' : ' filtered'} countries & nations.`}
               </p>
             )}
           </div>
