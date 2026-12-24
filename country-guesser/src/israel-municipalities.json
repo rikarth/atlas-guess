@@ -1,723 +1,86 @@
 [
-  {
-    "code": "IL-001",
-    "name": "Jerusalem",
-    "latitude": 31.7683,
-    "longitude": 35.2137,
-    "continent": "Jerusalem",
-    "aliases": ["Yerushalayim", "Al-Quds"],
-    "translations": { "ca": "Jerusalem", "he": "ירושלים" },
-    "featured": true
-  },
-  {
-    "code": "IL-002",
-    "name": "Tel Aviv-Yafo",
-    "latitude": 32.0853,
-    "longitude": 34.7818,
-    "continent": "Tel Aviv",
-    "aliases": ["Tel Aviv", "Jaffa", "Yafo", "Tel-Aviv"],
-    "translations": { "ca": "Tel-Aviv-Jaffa", "he": "תל אביב-יפו" },
-    "featured": true
-  },
-  {
-    "code": "IL-003",
-    "name": "Haifa",
-    "latitude": 32.794,
-    "longitude": 34.9896,
-    "continent": "Haifa",
-    "aliases": ["Heifa"],
-    "translations": { "ca": "Haifa", "he": "חיפה" },
-    "featured": true
-  },
-  {
-    "code": "IL-004",
-    "name": "Rishon LeZion",
-    "latitude": 31.973,
-    "longitude": 34.7925,
-    "continent": "Central",
-    "aliases": ["Rishon", "Rishon LeTziyon"],
-    "translations": { "ca": "Rishon LeZion", "he": "ראשון לציון" }
-  },
-  {
-    "code": "IL-005",
-    "name": "Petah Tikva",
-    "latitude": 32.084,
-    "longitude": 34.8878,
-    "continent": "Central",
-    "aliases": ["Petach Tikva"],
-    "translations": { "ca": "Petah Tikva", "he": "פתח תקווה" }
-  },
-  {
-    "code": "IL-006",
-    "name": "Ashdod",
-    "latitude": 31.8044,
-    "longitude": 34.6553,
-    "continent": "South",
-    "translations": { "ca": "Ashdod", "he": "אשדוד" },
-    "featured": true
-  },
-  {
-    "code": "IL-007",
-    "name": "Netanya",
-    "latitude": 32.3215,
-    "longitude": 34.8532,
-    "continent": "Central",
-    "translations": { "ca": "Netanya", "he": "נתניה" }
-  },
-  {
-    "code": "IL-008",
-    "name": "Beer Sheva",
-    "latitude": 31.253,
-    "longitude": 34.7915,
-    "continent": "South",
-    "aliases": ["Be'er Sheva", "Beersheba"],
-    "translations": { "ca": "Be'er Sheva", "he": "באר שבע" },
-    "featured": true
-  },
-  {
-    "code": "IL-009",
-    "name": "Bnei Brak",
-    "latitude": 32.0833,
-    "longitude": 34.8333,
-    "continent": "Tel Aviv",
-    "aliases": ["Bene Beraq"],
-    "translations": { "ca": "Bnei Brak", "he": "בני ברק" }
-  },
-  {
-    "code": "IL-010",
-    "name": "Holon",
-    "latitude": 32.0158,
-    "longitude": 34.7874,
-    "continent": "Tel Aviv",
-    "translations": { "ca": "Holon", "he": "חולון" }
-  },
-  {
-    "code": "IL-011",
-    "name": "Ramat Gan",
-    "latitude": 32.0684,
-    "longitude": 34.8248,
-    "continent": "Tel Aviv",
-    "translations": { "ca": "Ramat Gan", "he": "רמת גן" }
-  },
-  {
-    "code": "IL-012",
-    "name": "Rehovot",
-    "latitude": 31.8928,
-    "longitude": 34.8113,
-    "continent": "Central",
-    "translations": { "ca": "Rehovot", "he": "רחובות" }
-  },
-  {
-    "code": "IL-013",
-    "name": "Ashkelon",
-    "latitude": 31.6688,
-    "longitude": 34.5743,
-    "continent": "South",
-    "aliases": ["Asqalan", "Ashqelon"],
-    "translations": { "ca": "Ashkelon", "he": "אשקלון" }
-  },
-  {
-    "code": "IL-014",
-    "name": "Bat Yam",
-    "latitude": 32.0171,
-    "longitude": 34.7454,
-    "continent": "Tel Aviv",
-    "translations": { "ca": "Bat Yam", "he": "בת ים" }
-  },
-  {
-    "code": "IL-015",
-    "name": "Beit Shemesh",
-    "latitude": 31.747,
-    "longitude": 34.9881,
-    "continent": "Jerusalem",
-    "aliases": ["Bet Shemesh"],
-    "translations": { "ca": "Beit Shemesh", "he": "בית שמש" }
-  },
-  {
-    "code": "IL-016",
-    "name": "Kfar Saba",
-    "latitude": 32.1782,
-    "longitude": 34.9076,
-    "continent": "Central",
-    "aliases": ["Kfar Sava"],
-    "translations": { "ca": "Kfar Saba", "he": "כפר סבא" }
-  },
-  {
-    "code": "IL-017",
-    "name": "Herzliya",
-    "latitude": 32.1624,
-    "longitude": 34.8447,
-    "continent": "Tel Aviv",
-    "aliases": ["Herzliyya"],
-    "translations": { "ca": "Herzliya", "he": "הרצליה" }
-  },
-  {
-    "code": "IL-018",
-    "name": "Hadera",
-    "latitude": 32.434,
-    "longitude": 34.9196,
-    "continent": "Haifa",
-    "translations": { "ca": "Hadera", "he": "חדרה" }
-  },
-  {
-    "code": "IL-019",
-    "name": "Modi'in-Maccabim-Re'ut",
-    "latitude": 31.8969,
-    "longitude": 35.0104,
-    "continent": "Central",
-    "aliases": ["Modiin", "Modi'in"],
-    "translations": { "ca": "Modi'in-Maccabim-Re'ut", "he": "מודיעין-מכבים-רעות" }
-  },
-  {
-    "code": "IL-020",
-    "name": "Nazareth",
-    "latitude": 32.6996,
-    "longitude": 35.3035,
-    "continent": "North",
-    "aliases": ["Natzrat", "Nasira"],
-    "translations": { "ca": "Natzaret", "he": "נצרת" },
-    "featured": true
-  },
-  {
-    "code": "IL-021",
-    "name": "Lod",
-    "latitude": 31.9516,
-    "longitude": 34.8953,
-    "continent": "Central",
-    "aliases": ["Lydda"],
-    "translations": { "ca": "Lod", "he": "לוד" }
-  },
-  {
-    "code": "IL-022",
-    "name": "Ramla",
-    "latitude": 31.9292,
-    "longitude": 34.8656,
-    "continent": "Central",
-    "aliases": ["Ramle"],
-    "translations": { "ca": "Ramla", "he": "רמלה" }
-  },
-  {
-    "code": "IL-023",
-    "name": "Ra'anana",
-    "latitude": 32.1848,
-    "longitude": 34.8713,
-    "continent": "Central",
-    "aliases": ["Raanana"],
-    "translations": { "ca": "Ra'anana", "he": "רעננה" }
-  },
-  {
-    "code": "IL-024",
-    "name": "Rahat",
-    "latitude": 31.3955,
-    "longitude": 34.7569,
-    "continent": "South",
-    "translations": { "ca": "Rahat", "he": "רהט" }
-  },
-  {
-    "code": "IL-025",
-    "name": "Nahariya",
-    "latitude": 33.0059,
-    "longitude": 35.094,
-    "continent": "North",
-    "translations": { "ca": "Nahariya", "he": "נהריה" }
-  },
-  {
-    "code": "IL-026",
-    "name": "Givatayim",
-    "latitude": 32.0723,
-    "longitude": 34.8125,
-    "continent": "Tel Aviv",
-    "aliases": ["Giv'atayim"],
-    "translations": { "ca": "Givatayim", "he": "גבעתיים" }
-  },
-  {
-    "code": "IL-027",
-    "name": "Hod HaSharon",
-    "latitude": 32.15,
-    "longitude": 34.8833,
-    "continent": "Central",
-    "translations": { "ca": "Hod HaSharon", "he": "הוד השרון" }
-  },
-  {
-    "code": "IL-028",
-    "name": "Kiryat Ata",
-    "latitude": 32.8115,
-    "longitude": 35.1132,
-    "continent": "Haifa",
-    "translations": { "ca": "Kiryat Ata", "he": "קריית אתא" }
-  },
-  {
-    "code": "IL-029",
-    "name": "Umm al-Fahm",
-    "latitude": 32.5173,
-    "longitude": 35.1528,
-    "continent": "Haifa",
-    "translations": { "ca": "Umm al-Fahm", "he": "אום אל-פחם" }
-  },
-  {
-    "code": "IL-030",
-    "name": "Kiryat Gat",
-    "latitude": 31.61,
-    "longitude": 34.7642,
-    "continent": "South",
-    "translations": { "ca": "Kiryat Gat", "he": "קריית גת" }
-  },
-  {
-    "code": "IL-031",
-    "name": "Eilat",
-    "latitude": 29.5577,
-    "longitude": 34.9519,
-    "continent": "South",
-    "aliases": ["Elat"],
-    "translations": { "ca": "Elat", "he": "אילת" },
-    "featured": true
-  },
-  {
-    "code": "IL-032",
-    "name": "Rosh HaAyin",
-    "latitude": 32.0956,
-    "longitude": 34.9566,
-    "continent": "Central",
-    "translations": { "ca": "Rosh HaAyin", "he": "ראש העין" }
-  },
-  {
-    "code": "IL-033",
-    "name": "Afula",
-    "latitude": 32.6078,
-    "longitude": 35.2897,
-    "continent": "North",
-    "translations": { "ca": "Afula", "he": "עפולה" }
-  },
-  {
-    "code": "IL-034",
-    "name": "Ness Ziona",
-    "latitude": 31.9306,
-    "longitude": 34.7987,
-    "continent": "Central",
-    "aliases": ["Nes Ziona"],
-    "translations": { "ca": "Ness Ziona", "he": "נס ציונה" }
-  },
-  {
-    "code": "IL-035",
-    "name": "Acre",
-    "latitude": 32.9278,
-    "longitude": 35.0818,
-    "continent": "North",
-    "aliases": ["Akko", "Acco", "St. Jean d'Acre"],
-    "translations": { "ca": "Acre", "he": "עכו" }
-  },
-  {
-    "code": "IL-036",
-    "name": "El'ad",
-    "latitude": 32.0523,
-    "longitude": 34.9512,
-    "continent": "Central",
-    "aliases": ["Elad"],
-    "translations": { "ca": "El'ad", "he": "אלעד" }
-  },
-  {
-    "code": "IL-037",
-    "name": "Ramat HaSharon",
-    "latitude": 32.1461,
-    "longitude": 34.8394,
-    "continent": "Tel Aviv",
-    "translations": { "ca": "Ramat HaSharon", "he": "רמת השרון" }
-  },
-  {
-    "code": "IL-038",
-    "name": "Karmiel",
-    "latitude": 32.9199,
-    "longitude": 35.2901,
-    "continent": "North",
-    "aliases": ["Carmiel"],
-    "translations": { "ca": "Karmiel", "he": "כרמיאל" }
-  },
-  {
-    "code": "IL-039",
-    "name": "Yavne",
-    "latitude": 31.8781,
-    "longitude": 34.7398,
-    "continent": "Central",
-    "translations": { "ca": "Yavne", "he": "יבנה" }
-  },
-  {
-    "code": "IL-040",
-    "name": "Tiberias",
-    "latitude": 32.7922,
-    "longitude": 35.5312,
-    "continent": "North",
-    "aliases": ["Tverya"],
-    "translations": { "ca": "Tiberíades", "he": "טבריה" },
-    "featured": true
-  },
-  {
-    "code": "IL-041",
-    "name": "Tayibe",
-    "latitude": 32.2662,
-    "longitude": 35.0089,
-    "continent": "Central",
-    "aliases": ["Taibe"],
-    "translations": { "ca": "Tayibe", "he": "טייבה" }
-  },
-  {
-    "code": "IL-042",
-    "name": "Nof HaGalil",
-    "latitude": 32.7077,
-    "longitude": 35.3247,
-    "continent": "North",
-    "aliases": ["Nazareth Illit", "Upper Nazareth"],
-    "translations": { "ca": "Nof HaGalil", "he": "נוף הגליל" }
-  },
-  {
-    "code": "IL-043",
-    "name": "Kiryat Motzkin",
-    "latitude": 32.838,
-    "longitude": 35.0776,
-    "continent": "Haifa",
-    "translations": { "ca": "Kiryat Motzkin", "he": "קריית מוצקין" }
-  },
-  {
-    "code": "IL-044",
-    "name": "Shefa-'Amr",
-    "latitude": 32.8056,
-    "longitude": 35.1695,
-    "continent": "North",
-    "aliases": ["Shfaram", "Shefar'am"],
-    "translations": { "ca": "Shefa-'Amr", "he": "שפרעם" }
-  },
-  {
-    "code": "IL-045",
-    "name": "Kiryat Ono",
-    "latitude": 32.0636,
-    "longitude": 34.8553,
-    "continent": "Tel Aviv",
-    "translations": { "ca": "Kiryat Ono", "he": "קריית אונו" }
-  },
-  {
-    "code": "IL-046",
-    "name": "Kiryat Bialik",
-    "latitude": 32.8275,
-    "longitude": 35.0858,
-    "continent": "Haifa",
-    "translations": { "ca": "Kiryat Bialik", "he": "קריית ביאליק" }
-  },
-  {
-    "code": "IL-047",
-    "name": "Kiryat Yam",
-    "latitude": 32.8497,
-    "longitude": 35.0697,
-    "continent": "Haifa",
-    "translations": { "ca": "Kiryat Yam", "he": "קריית ים" }
-  },
-  {
-    "code": "IL-048",
-    "name": "Or Yehuda",
-    "latitude": 32.0292,
-    "longitude": 34.8579,
-    "continent": "Tel Aviv",
-    "translations": { "ca": "Or Yehuda", "he": "אור יהודה" }
-  },
-  {
-    "code": "IL-049",
-    "name": "Safed",
-    "latitude": 32.9646,
-    "longitude": 35.496,
-    "continent": "North",
-    "aliases": ["Tzfat", "Zefat", "Safad"],
-    "translations": { "ca": "Safed", "he": "צפת" }
-  },
-  {
-    "code": "IL-050",
-    "name": "Dimona",
-    "latitude": 31.0694,
-    "longitude": 35.0333,
-    "continent": "South",
-    "translations": { "ca": "Dimona", "he": "דימונה" }
-  },
-  {
-    "code": "IL-051",
-    "name": "Netivot",
-    "latitude": 31.4222,
-    "longitude": 34.5889,
-    "continent": "South",
-    "translations": { "ca": "Netivot", "he": "נתיבות" }
-  },
-  {
-    "code": "IL-052",
-    "name": "Ofakim",
-    "latitude": 31.3141,
-    "longitude": 34.6203,
-    "continent": "South",
-    "aliases": ["Ofaqim"],
-    "translations": { "ca": "Ofakim", "he": "אופקים" }
-  },
-  {
-    "code": "IL-053",
-    "name": "Sderot",
-    "latitude": 31.525,
-    "longitude": 34.5969,
-    "continent": "South",
-    "translations": { "ca": "Sderot", "he": "שדרות" }
-  },
-  {
-    "code": "IL-054",
-    "name": "Tamra",
-    "latitude": 32.853,
-    "longitude": 35.1987,
-    "continent": "North",
-    "translations": { "ca": "Tamra", "he": "טמרה" }
-  },
-  {
-    "code": "IL-055",
-    "name": "Sakhnin",
-    "latitude": 32.8642,
-    "longitude": 35.2971,
-    "continent": "North",
-    "translations": { "ca": "Sakhnin", "he": "סח'נין" }
-  },
-  {
-    "code": "IL-056",
-    "name": "Yehud-Monosson",
-    "latitude": 32.0333,
-    "longitude": 34.8908,
-    "continent": "Central",
-    "aliases": ["Yehud"],
-    "translations": { "ca": "Yehud-Monosson", "he": "יהוד-מונוסון" }
-  },
-  {
-    "code": "IL-057",
-    "name": "Tira",
-    "latitude": 32.2342,
-    "longitude": 34.9502,
-    "continent": "Central",
-    "translations": { "ca": "Tira", "he": "טירה" }
-  },
-  {
-    "code": "IL-058",
-    "name": "Arad",
-    "latitude": 31.2588,
-    "longitude": 35.2128,
-    "continent": "South",
-    "translations": { "ca": "Arad", "he": "ערד" }
-  },
-  {
-    "code": "IL-059",
-    "name": "Gedera",
-    "latitude": 31.8146,
-    "longitude": 34.7799,
-    "continent": "Central",
-    "translations": { "ca": "Gedera", "he": "גדרה" }
-  },
-  {
-    "code": "IL-060",
-    "name": "Migdal HaEmek",
-    "latitude": 32.6758,
-    "longitude": 35.2408,
-    "continent": "North",
-    "translations": { "ca": "Migdal HaEmek", "he": "מגדל העמק" }
-  },
-  {
-    "code": "IL-061",
-    "name": "Kiryat Malakhi",
-    "latitude": 31.7303,
-    "longitude": 34.7478,
-    "continent": "South",
-    "translations": { "ca": "Kiryat Malakhi", "he": "קריית מלאכי" }
-  },
-  {
-    "code": "IL-062",
-    "name": "Yokneam Illit",
-    "latitude": 32.6594,
-    "longitude": 35.11,
-    "continent": "North",
-    "aliases": ["Yokneam"],
-    "translations": { "ca": "Yokneam Illit", "he": "יקנעם עילית" }
-  },
-  {
-    "code": "IL-063",
-    "name": "Nesher",
-    "latitude": 32.7662,
-    "longitude": 35.0442,
-    "continent": "Haifa",
-    "translations": { "ca": "Nesher", "he": "נשר" }
-  },
-  {
-    "code": "IL-064",
-    "name": "Tirat Carmel",
-    "latitude": 32.7603,
-    "longitude": 34.9718,
-    "continent": "Haifa",
-    "translations": { "ca": "Tirat Carmel", "he": "טירת כרמל" }
-  },
-  {
-    "code": "IL-065",
-    "name": "Kiryat Shmona",
-    "latitude": 33.2075,
-    "longitude": 35.5697,
-    "continent": "North",
-    "aliases": ["Qiryat Shemona"],
-    "translations": { "ca": "Kiryat Shmona", "he": "קריית שמונה" }
-  },
-  {
-    "code": "IL-066",
-    "name": "Ma'alot-Tarshiha",
-    "latitude": 33.0167,
-    "longitude": 35.2708,
-    "continent": "North",
-    "aliases": ["Maalot"],
-    "translations": { "ca": "Ma'alot-Tarshiha", "he": "מעלות-תרשיחא" }
-  },
-  {
-    "code": "IL-067",
-    "name": "Beit She'an",
-    "latitude": 32.497,
-    "longitude": 35.4963,
-    "continent": "North",
-    "aliases": ["Beit Shean", "Bet Shean"],
-    "translations": { "ca": "Beit She'an", "he": "בית שאן" }
-  },
-  {
-    "code": "IL-068",
-    "name": "Be'er Ya'akov",
-    "latitude": 31.9439,
-    "longitude": 34.8386,
-    "continent": "Central",
-    "aliases": ["Beer Yaakov"],
-    "translations": { "ca": "Be'er Ya'akov", "he": "באר יעקב" }
-  },
-  {
-    "code": "IL-069",
-    "name": "Zichron Ya'akov",
-    "latitude": 32.5708,
-    "longitude": 34.9517,
-    "continent": "Haifa",
-    "aliases": ["Zikhron Yaakov", "Zichron"],
-    "translations": { "ca": "Zikhron Ya'akov", "he": "זכרון יעקב" }
-  },
-  {
-    "code": "IL-070",
-    "name": "Pardes Hanna-Karkur",
-    "latitude": 32.4711,
-    "longitude": 34.9694,
-    "continent": "Haifa",
-    "aliases": ["Pardes Hanna", "Karkur"],
-    "translations": { "ca": "Pardes Hanna-Karkur", "he": "פרדס חנה-כרכור" }
-  },
-  {
-    "code": "IL-071",
-    "name": "Binyamina-Givat Ada",
-    "latitude": 32.5214,
-    "longitude": 34.9467,
-    "continent": "Haifa",
-    "aliases": ["Binyamina"],
-    "translations": { "ca": "Binyamina-Givat Ada", "he": "בנימינה-גבעת עדה" }
-  },
-  {
-    "code": "IL-072",
-    "name": "Caesarea",
-    "latitude": 32.5015,
-    "longitude": 34.8924,
-    "continent": "Haifa",
-    "aliases": ["Keisarya"],
-    "translations": { "ca": "Cesarea", "he": "קיסריה" }
-  },
-  {
-    "code": "IL-073",
-    "name": "Shoham",
-    "latitude": 31.999,
-    "longitude": 34.9462,
-    "continent": "Central",
-    "translations": { "ca": "Shoham", "he": "שוהם" }
-  },
-  {
-    "code": "IL-074",
-    "name": "Gan Yavne",
-    "latitude": 31.7872,
-    "longitude": 34.7067,
-    "continent": "Central",
-    "translations": { "ca": "Gan Yavne", "he": "גן יבנה" }
-  },
-  {
-    "code": "IL-075",
-    "name": "Mitzpe Ramon",
-    "latitude": 30.6094,
-    "longitude": 34.8011,
-    "continent": "South",
-    "translations": { "ca": "Mitzpe Ramon", "he": "מצפה רמון" }
-  },
-  {
-    "code": "IL-076",
-    "name": "Yeruham",
-    "latitude": 30.9878,
-    "longitude": 34.9297,
-    "continent": "South",
-    "translations": { "ca": "Yeruham", "he": "ירוחם" }
-  },
-  {
-    "code": "IL-077",
-    "name": "Metula",
-    "latitude": 33.2797,
-    "longitude": 35.5789,
-    "continent": "North",
-    "translations": { "ca": "Metula", "he": "מטולה" }
-  },
-  {
-    "code": "IL-078",
-    "name": "Rosh Pinna",
-    "latitude": 32.9689,
-    "longitude": 35.5425,
-    "continent": "North",
-    "aliases": ["Rosh Pina"],
-    "translations": { "ca": "Rosh Pinna", "he": "ראש פינה" }
-  },
-  {
-    "code": "IL-079",
-    "name": "Katzrin",
-    "latitude": 32.9906,
-    "longitude": 35.6914,
-    "continent": "North",
-    "aliases": ["Qatzrin"],
-    "translations": { "ca": "Katzrin", "he": "קצרין" }
-  },
-  {
-    "code": "IL-080",
-    "name": "Atlit",
-    "latitude": 32.6872,
-    "longitude": 34.9422,
-    "continent": "Haifa",
-    "translations": { "ca": "Atlit", "he": "עתלית" }
-  },
-  {
-    "code": "IL-081",
-    "name": "Or Akiva",
-    "latitude": 32.5067,
-    "longitude": 34.9219,
-    "continent": "Haifa",
-    "translations": { "ca": "Or Akiva", "he": "אור עקיבא" }
-  },
-  {
-    "code": "IL-082",
-    "name": "Mazkeret Batya",
-    "latitude": 31.8539,
-    "longitude": 34.8467,
-    "continent": "Central",
-    "translations": { "ca": "Mazkeret Batya", "he": "מזכרת בתיה" }
-  },
-  {
-    "code": "IL-083",
-    "name": "Ein Bokek",
-    "latitude": 31.1986,
-    "longitude": 35.3622,
-    "continent": "South",
-    "aliases": ["Dead Sea", "Yam HaMelach"],
-    "translations": { "ca": "Ein Bokek", "he": "עין בוקק" }
-  },
-  {
-    "code": "IL-084",
-    "name": "Meitar",
-    "latitude": 31.3264,
-    "longitude": 34.9383,
-    "continent": "South",
-    "translations": { "ca": "Meitar", "he": "מיתר" }
-  }
+  {"code":"IL-001","name":"Jerusalem","latitude":31.7683,"longitude":35.2137,"continent":"Jerusalem","aliases":["Yerushalayim","Al-Quds"],"translations":{"ca":"Jerusalem","he":"ירושלים"},"featured":true,"difficulty":1},
+  {"code":"IL-002","name":"Tel Aviv-Yafo","latitude":32.0853,"longitude":34.7818,"continent":"Tel Aviv","aliases":["Tel Aviv","Jaffa","Yafo","Tel-Aviv"],"translations":{"ca":"Tel-Aviv-Jaffa","he":"תל אביב-יפו"},"featured":true,"difficulty":1},
+  {"code":"IL-003","name":"Haifa","latitude":32.794,"longitude":34.9896,"continent":"Haifa","aliases":["Heifa"],"translations":{"ca":"Haifa","he":"חיפה"},"featured":true,"difficulty":1},
+  {"code":"IL-004","name":"Rishon LeZion","latitude":31.973,"longitude":34.7925,"continent":"Central","aliases":["Rishon","Rishon LeTziyon"],"translations":{"ca":"Rishon LeZion","he":"ראשון לציון"},"difficulty":1},
+  {"code":"IL-005","name":"Petah Tikva","latitude":32.084,"longitude":34.8878,"continent":"Central","aliases":["Petach Tikva"],"translations":{"ca":"Petah Tikva","he":"פתח תקווה"},"difficulty":1},
+  {"code":"IL-006","name":"Ashdod","latitude":31.8044,"longitude":34.6553,"continent":"South","translations":{"ca":"Ashdod","he":"אשדוד"},"featured":true,"difficulty":1},
+  {"code":"IL-007","name":"Netanya","latitude":32.3215,"longitude":34.8532,"continent":"Central","translations":{"ca":"Netanya","he":"נתניה"},"difficulty":1},
+  {"code":"IL-008","name":"Beer Sheva","latitude":31.253,"longitude":34.7915,"continent":"South","aliases":["Be'er Sheva","Beersheba"],"translations":{"ca":"Be'er Sheva","he":"באר שבע"},"featured":true,"difficulty":1},
+  {"code":"IL-009","name":"Bnei Brak","latitude":32.0833,"longitude":34.8333,"continent":"Tel Aviv","aliases":["Bene Beraq"],"translations":{"ca":"Bnei Brak","he":"בני ברק"},"difficulty":2},
+  {"code":"IL-010","name":"Holon","latitude":32.0158,"longitude":34.7874,"continent":"Tel Aviv","translations":{"ca":"Holon","he":"חולון"},"difficulty":2},
+  {"code":"IL-011","name":"Ramat Gan","latitude":32.0684,"longitude":34.8248,"continent":"Tel Aviv","translations":{"ca":"Ramat Gan","he":"רמת גן"},"difficulty":2},
+  {"code":"IL-012","name":"Rehovot","latitude":31.8928,"longitude":34.8113,"continent":"Central","translations":{"ca":"Rehovot","he":"רחובות"},"difficulty":2},
+  {"code":"IL-013","name":"Ashkelon","latitude":31.6688,"longitude":34.5743,"continent":"South","aliases":["Asqalan","Ashqelon"],"translations":{"ca":"Ashkelon","he":"אשקלון"},"difficulty":2},
+  {"code":"IL-014","name":"Bat Yam","latitude":32.0171,"longitude":34.7454,"continent":"Tel Aviv","translations":{"ca":"Bat Yam","he":"בת ים"},"difficulty":2},
+  {"code":"IL-015","name":"Beit Shemesh","latitude":31.747,"longitude":34.9881,"continent":"Jerusalem","aliases":["Bet Shemesh"],"translations":{"ca":"Beit Shemesh","he":"בית שמש"},"difficulty":2},
+  {"code":"IL-016","name":"Kfar Saba","latitude":32.1782,"longitude":34.9076,"continent":"Central","aliases":["Kfar Sava"],"translations":{"ca":"Kfar Saba","he":"כפר סבא"},"difficulty":2},
+  {"code":"IL-017","name":"Herzliya","latitude":32.1624,"longitude":34.8447,"continent":"Tel Aviv","aliases":["Herzliyya"],"translations":{"ca":"Herzliya","he":"הרצליה"},"difficulty":2},
+  {"code":"IL-018","name":"Hadera","latitude":32.434,"longitude":34.9196,"continent":"Haifa","translations":{"ca":"Hadera","he":"חדרה"},"difficulty":2},
+  {"code":"IL-019","name":"Modi'in-Maccabim-Re'ut","latitude":31.8969,"longitude":35.0104,"continent":"Central","aliases":["Modiin","Modi'in"],"translations":{"ca":"Modi'in-Maccabim-Re'ut","he":"מודיעין-מכבים-רעות"},"difficulty":2},
+  {"code":"IL-020","name":"Nazareth","latitude":32.6996,"longitude":35.3035,"continent":"North","aliases":["Natzrat","Nasira"],"translations":{"ca":"Natzaret","he":"נצרת"},"featured":true,"difficulty":1},
+  {"code":"IL-021","name":"Lod","latitude":31.9516,"longitude":34.8953,"continent":"Central","aliases":["Lydda"],"translations":{"ca":"Lod","he":"לוד"},"difficulty":2},
+  {"code":"IL-022","name":"Ramla","latitude":31.9292,"longitude":34.8656,"continent":"Central","aliases":["Ramle"],"translations":{"ca":"Ramla","he":"רמלה"},"difficulty":3},
+  {"code":"IL-023","name":"Ra'anana","latitude":32.1848,"longitude":34.8713,"continent":"Central","aliases":["Raanana"],"translations":{"ca":"Ra'anana","he":"רעננה"},"difficulty":2},
+  {"code":"IL-024","name":"Rahat","latitude":31.3955,"longitude":34.7569,"continent":"South","translations":{"ca":"Rahat","he":"רהט"},"difficulty":3},
+  {"code":"IL-025","name":"Nahariya","latitude":33.0059,"longitude":35.094,"continent":"North","translations":{"ca":"Nahariya","he":"נהריה"},"difficulty":2},
+  {"code":"IL-026","name":"Givatayim","latitude":32.0723,"longitude":34.8125,"continent":"Tel Aviv","aliases":["Giv'atayim"],"translations":{"ca":"Givatayim","he":"גבעתיים"},"difficulty":3},
+  {"code":"IL-027","name":"Hod HaSharon","latitude":32.15,"longitude":34.8833,"continent":"Central","translations":{"ca":"Hod HaSharon","he":"הוד השרון"},"difficulty":3},
+  {"code":"IL-028","name":"Kiryat Ata","latitude":32.8115,"longitude":35.1132,"continent":"Haifa","translations":{"ca":"Kiryat Ata","he":"קריית אתא"},"difficulty":3},
+  {"code":"IL-029","name":"Umm al-Fahm","latitude":32.5173,"longitude":35.1528,"continent":"Haifa","translations":{"ca":"Umm al-Fahm","he":"אום אל-פחם"},"difficulty":4},
+  {"code":"IL-030","name":"Kiryat Gat","latitude":31.61,"longitude":34.7642,"continent":"South","translations":{"ca":"Kiryat Gat","he":"קריית גת"},"difficulty":3},
+  {"code":"IL-031","name":"Eilat","latitude":29.5577,"longitude":34.9519,"continent":"South","aliases":["Elat"],"translations":{"ca":"Elat","he":"אילת"},"featured":true,"difficulty":1},
+  {"code":"IL-032","name":"Rosh HaAyin","latitude":32.0956,"longitude":34.9566,"continent":"Central","translations":{"ca":"Rosh HaAyin","he":"ראש העין"},"difficulty":3},
+  {"code":"IL-033","name":"Afula","latitude":32.6078,"longitude":35.2897,"continent":"North","translations":{"ca":"Afula","he":"עפולה"},"difficulty":3},
+  {"code":"IL-034","name":"Ness Ziona","latitude":31.9306,"longitude":34.7987,"continent":"Central","aliases":["Nes Ziona"],"translations":{"ca":"Ness Ziona","he":"נס ציונה"},"difficulty":4},
+  {"code":"IL-035","name":"Acre","latitude":32.9278,"longitude":35.0818,"continent":"North","aliases":["Akko","Acco","St. Jean d'Acre"],"translations":{"ca":"Acre","he":"עכו"},"difficulty":1},
+  {"code":"IL-036","name":"El'ad","latitude":32.0523,"longitude":34.9512,"continent":"Central","aliases":["Elad"],"translations":{"ca":"El'ad","he":"אלעד"},"difficulty":4},
+  {"code":"IL-037","name":"Ramat HaSharon","latitude":32.1461,"longitude":34.8394,"continent":"Tel Aviv","translations":{"ca":"Ramat HaSharon","he":"רמת השרון"},"difficulty":4},
+  {"code":"IL-038","name":"Karmiel","latitude":32.9199,"longitude":35.2901,"continent":"North","aliases":["Carmiel"],"translations":{"ca":"Karmiel","he":"כרמיאל"},"difficulty":4},
+  {"code":"IL-039","name":"Yavne","latitude":31.8781,"longitude":34.7398,"continent":"Central","translations":{"ca":"Yavne","he":"יבנה"},"difficulty":4},
+  {"code":"IL-040","name":"Tiberias","latitude":32.7922,"longitude":35.5312,"continent":"North","aliases":["Tverya"],"translations":{"ca":"Tiberíades","he":"טבריה"},"featured":true,"difficulty":1},
+  {"code":"IL-041","name":"Tayibe","latitude":32.2662,"longitude":35.0089,"continent":"Central","aliases":["Taibe"],"translations":{"ca":"Tayibe","he":"טייבה"},"difficulty":4},
+  {"code":"IL-042","name":"Nof HaGalil","latitude":32.7077,"longitude":35.3247,"continent":"North","aliases":["Nazareth Illit","Upper Nazareth"],"translations":{"ca":"Nof HaGalil","he":"נוף הגליל"},"difficulty":4},
+  {"code":"IL-043","name":"Kiryat Motzkin","latitude":32.838,"longitude":35.0776,"continent":"Haifa","translations":{"ca":"Kiryat Motzkin","he":"קריית מוצקין"},"difficulty":3},
+  {"code":"IL-044","name":"Shefa-'Amr","latitude":32.8056,"longitude":35.1695,"continent":"North","aliases":["Shfaram","Shefar'am"],"translations":{"ca":"Shefa-'Amr","he":"שפרעם"},"difficulty":4},
+  {"code":"IL-045","name":"Kiryat Ono","latitude":32.0636,"longitude":34.8553,"continent":"Tel Aviv","translations":{"ca":"Kiryat Ono","he":"קריית אונו"},"difficulty":3},
+  {"code":"IL-046","name":"Kiryat Bialik","latitude":32.8275,"longitude":35.0858,"continent":"Haifa","translations":{"ca":"Kiryat Bialik","he":"קריית ביאליק"},"difficulty":3},
+  {"code":"IL-047","name":"Kiryat Yam","latitude":32.8497,"longitude":35.0697,"continent":"Haifa","translations":{"ca":"Kiryat Yam","he":"קריית ים"},"difficulty":3},
+  {"code":"IL-048","name":"Or Yehuda","latitude":32.0292,"longitude":34.8579,"continent":"Tel Aviv","translations":{"ca":"Or Yehuda","he":"אור יהודה"},"difficulty":4},
+  {"code":"IL-049","name":"Safed","latitude":32.9646,"longitude":35.496,"continent":"North","aliases":["Tzfat","Zefat","Safad"],"translations":{"ca":"Safed","he":"צפת"},"difficulty":2},
+  {"code":"IL-050","name":"Dimona","latitude":31.0694,"longitude":35.0333,"continent":"South","translations":{"ca":"Dimona","he":"דימונה"},"difficulty":2},
+  {"code":"IL-051","name":"Netivot","latitude":31.4222,"longitude":34.5889,"continent":"South","translations":{"ca":"Netivot","he":"נתיבות"},"difficulty":4},
+  {"code":"IL-052","name":"Ofakim","latitude":31.3141,"longitude":34.6203,"continent":"South","aliases":["Ofaqim"],"translations":{"ca":"Ofakim","he":"אופקים"},"difficulty":4},
+  {"code":"IL-053","name":"Sderot","latitude":31.525,"longitude":34.5969,"continent":"South","translations":{"ca":"Sderot","he":"שדרות"},"difficulty":2},
+  {"code":"IL-054","name":"Tamra","latitude":32.853,"longitude":35.1987,"continent":"North","translations":{"ca":"Tamra","he":"טמרה"},"difficulty":4},
+  {"code":"IL-055","name":"Sakhnin","latitude":32.8642,"longitude":35.2971,"continent":"North","translations":{"ca":"Sakhnin","he":"סח'נין"},"difficulty":4},
+  {"code":"IL-056","name":"Yehud-Monosson","latitude":32.0333,"longitude":34.8908,"continent":"Central","aliases":["Yehud"],"translations":{"ca":"Yehud-Monosson","he":"יהוד-מונוסון"},"difficulty":4},
+  {"code":"IL-057","name":"Tira","latitude":32.2342,"longitude":34.9502,"continent":"Central","translations":{"ca":"Tira","he":"טירה"},"difficulty":4},
+  {"code":"IL-058","name":"Arad","latitude":31.2588,"longitude":35.2128,"continent":"South","translations":{"ca":"Arad","he":"ערד"},"difficulty":3},
+  {"code":"IL-059","name":"Gedera","latitude":31.8146,"longitude":34.7799,"continent":"Central","translations":{"ca":"Gedera","he":"גדרה"},"difficulty":4},
+  {"code":"IL-060","name":"Migdal HaEmek","latitude":32.6758,"longitude":35.2408,"continent":"North","translations":{"ca":"Migdal HaEmek","he":"מגדל העמק"},"difficulty":4},
+  {"code":"IL-061","name":"Kiryat Malakhi","latitude":31.7303,"longitude":34.7478,"continent":"South","translations":{"ca":"Kiryat Malakhi","he":"קריית מלאכי"},"difficulty":4},
+  {"code":"IL-062","name":"Yokneam Illit","latitude":32.6594,"longitude":35.11,"continent":"North","aliases":["Yokneam"],"translations":{"ca":"Yokneam Illit","he":"יקנעם עילית"},"difficulty":5},
+  {"code":"IL-063","name":"Nesher","latitude":32.7662,"longitude":35.0442,"continent":"Haifa","translations":{"ca":"Nesher","he":"נשר"},"difficulty":5},
+  {"code":"IL-064","name":"Tirat Carmel","latitude":32.7603,"longitude":34.9718,"continent":"Haifa","translations":{"ca":"Tirat Carmel","he":"טירת כרמל"},"difficulty":4},
+  {"code":"IL-065","name":"Kiryat Shmona","latitude":33.2075,"longitude":35.5697,"continent":"North","aliases":["Qiryat Shemona"],"translations":{"ca":"Kiryat Shmona","he":"קריית שמונה"},"difficulty":3},
+  {"code":"IL-066","name":"Ma'alot-Tarshiha","latitude":33.0167,"longitude":35.2708,"continent":"North","aliases":["Maalot"],"translations":{"ca":"Ma'alot-Tarshiha","he":"מעלות-תרשיחא"},"difficulty":5},
+  {"code":"IL-067","name":"Beit She'an","latitude":32.497,"longitude":35.4963,"continent":"North","aliases":["Beit Shean","Bet Shean"],"translations":{"ca":"Beit She'an","he":"בית שאן"},"difficulty":3},
+  {"code":"IL-068","name":"Be'er Ya'akov","latitude":31.9439,"longitude":34.8386,"continent":"Central","aliases":["Beer Yaakov"],"translations":{"ca":"Be'er Ya'akov","he":"באר יעקב"},"difficulty":4},
+  {"code":"IL-069","name":"Zichron Ya'akov","latitude":32.5708,"longitude":34.9517,"continent":"Haifa","aliases":["Zikhron Yaakov","Zichron"],"translations":{"ca":"Zikhron Ya'akov","he":"זכרון יעקב"},"difficulty":2},
+  {"code":"IL-070","name":"Pardes Hanna-Karkur","latitude":32.4711,"longitude":34.9694,"continent":"Haifa","aliases":["Pardes Hanna","Karkur"],"translations":{"ca":"Pardes Hanna-Karkur","he":"פרדס חנה-כרכור"},"difficulty":4},
+  {"code":"IL-071","name":"Binyamina-Givat Ada","latitude":32.5214,"longitude":34.9467,"continent":"Haifa","aliases":["Binyamina"],"translations":{"ca":"Binyamina-Givat Ada","he":"בנימינה-גבעת עדה"},"difficulty":5},
+  {"code":"IL-072","name":"Caesarea","latitude":32.5015,"longitude":34.8924,"continent":"Haifa","aliases":["Keisarya"],"translations":{"ca":"Cesarea","he":"קיסריה"},"difficulty":2},
+  {"code":"IL-073","name":"Shoham","latitude":31.999,"longitude":34.9462,"continent":"Central","translations":{"ca":"Shoham","he":"שוהם"},"difficulty":5},
+  {"code":"IL-074","name":"Gan Yavne","latitude":31.7872,"longitude":34.7067,"continent":"Central","translations":{"ca":"Gan Yavne","he":"גן יבנה"},"difficulty":5},
+  {"code":"IL-075","name":"Mitzpe Ramon","latitude":30.6094,"longitude":34.8011,"continent":"South","translations":{"ca":"Mitzpe Ramon","he":"מצפה רמון"},"difficulty":3},
+  {"code":"IL-076","name":"Yeruham","latitude":30.9878,"longitude":34.9297,"continent":"South","translations":{"ca":"Yeruham","he":"ירוחם"},"difficulty":5},
+  {"code":"IL-077","name":"Metula","latitude":33.2797,"longitude":35.5789,"continent":"North","translations":{"ca":"Metula","he":"מטולה"},"difficulty":3},
+  {"code":"IL-078","name":"Rosh Pinna","latitude":32.9689,"longitude":35.5425,"continent":"North","aliases":["Rosh Pina"],"translations":{"ca":"Rosh Pinna","he":"ראש פינה"},"difficulty":4},
+  {"code":"IL-079","name":"Katzrin","latitude":32.9906,"longitude":35.6914,"continent":"North","aliases":["Qatzrin"],"translations":{"ca":"Katzrin","he":"קצרין"},"difficulty":4},
+  {"code":"IL-080","name":"Atlit","latitude":32.6872,"longitude":34.9422,"continent":"Haifa","translations":{"ca":"Atlit","he":"עתלית"},"difficulty":4},
+  {"code":"IL-081","name":"Or Akiva","latitude":32.5067,"longitude":34.9219,"continent":"Haifa","translations":{"ca":"Or Akiva","he":"אור עקיבא"},"difficulty":4},
+  {"code":"IL-082","name":"Mazkeret Batya","latitude":31.8539,"longitude":34.8467,"continent":"Central","translations":{"ca":"Mazkeret Batya","he":"מזכרת בתיה"},"difficulty":5},
+  {"code":"IL-083","name":"Ein Bokek","latitude":31.1986,"longitude":35.3622,"continent":"South","aliases":["Dead Sea","Yam HaMelach"],"translations":{"ca":"Ein Bokek","he":"עין בוקק"},"difficulty":2},
+  {"code":"IL-084","name":"Meitar","latitude":31.3264,"longitude":34.9383,"continent":"South","translations":{"ca":"Meitar","he":"מיתר"},"difficulty":5}
 ]

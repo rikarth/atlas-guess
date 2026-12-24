@@ -23,6 +23,23 @@ const missingIlHe = israelMunicipalities.filter((c) => !c.translations?.he?.trim
 assert.equal(missingIlCa.length, 0, 'All Israel municipalities must include Catalan translation');
 assert.equal(missingIlHe.length, 0, 'All Israel municipalities must include Hebrew translation');
 
+const validDifficulties = new Set([1, 2, 3, 4, 5]);
+for (const [label, list] of [
+  ['countries', countries],
+  ['cataloniaMunicipalities', cataloniaMunicipalities],
+  ['cataloniaComarques', cataloniaComarques],
+  ['israelMunicipalities', israelMunicipalities],
+]) {
+  const invalidDiff = list.filter((c) => !validDifficulties.has(c.difficulty));
+  assert.equal(invalidDiff.length, 0, `All ${label} entries must have difficulty 1..5`);
+  const leaked = list.filter((c) => 'population' in c || 'popularity' in c || 'score' in c);
+  assert.equal(leaked.length, 0, `${label} must not store raw population/popularity/score fields`);
+}
+assert.equal(cataloniaMunicipalities.find((c) => c.name === 'Barcelona')?.difficulty, 1);
+assert.equal(cataloniaComarques.find((c) => c.name === 'Barcelonès')?.difficulty, 1);
+assert.equal(israelMunicipalities.find((c) => c.name === 'Jerusalem')?.difficulty, 1);
+assert.equal(countries.find((c) => c.name === 'United States')?.difficulty, 1);
+
 // 2. World mode + events + win + maxGuessTries locking
 const worldEvents = [];
 const worldGame = new CountryGuesser({

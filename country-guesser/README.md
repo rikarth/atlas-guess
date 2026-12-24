@@ -54,12 +54,14 @@ game.guess('סקוטלנד');
 - `game.on(event, listener)` / `once(event, listener)` / `off(event, listener)` — Subscribe to `'guess'`, `'win'`, and `'lose'` events.
 - `game.setUnit(unit)` / `getUnit()` — Switch between `'km'` and `'miles'`.
 - `game.setLanguage(language)` / `getLanguage()` — Switch between `'en'`, `'ca'`, and `'he'`.
-- `game.getMode()` — Returns `'world'` or `'catalonia'`.
+- `game.getMode()` — Returns `'world'`, `'catalonia'`, `'catalonia-comarques'`, or `'israel-municipalities'`.
 - `game.getCountryName(country, language?)` — Return the localized display name for any entry.
-- `countries` — Exported array from `countries.json` with `translations: { ca, he }`.
-- `cataloniaMunicipalities` — Exported array of all 947 official municipalities of Catalonia from `catalonia-municipalities.json`.
-- `cataloniaComarques` — Exported array of all 43 official comarques of Catalonia from `catalonia-comarques.json`.
-- `israelMunicipalities` — Exported array of 84 well-known Israeli cities and towns from `israel-municipalities.json` with `translations: { ca, he }`.
+- `countries` — Exported array from `countries.json` with `translations: { ca, he }` and `difficulty: 1..5`.
+- `cataloniaMunicipalities` — Exported array of all 947 official municipalities of Catalonia from `catalonia-municipalities.json` with `difficulty: 1..5`.
+- `cataloniaComarques` — Exported array of all 43 official comarques of Catalonia from `catalonia-comarques.json` with `difficulty: 1..5`.
+- `israelMunicipalities` — Exported array of 84 well-known Israeli cities and towns from `israel-municipalities.json` with `translations: { ca, he }` and `difficulty: 1..5`.
+
+Every entry across all four datasets includes a `difficulty` ranking from `1` (easiest / most popular and populous, e.g. `Barcelona`, `Barcelonès`, `Jerusalem`, `United States`) to `5` (hardest / least known). Underlying population and popularity metrics are intentionally excluded from the bundled JSON files.
 
 ## Catalonia & Israel Modes
 

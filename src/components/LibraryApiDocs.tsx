@@ -132,7 +132,10 @@ export function LibraryApiDocs() {
                   <span className="font-mono">catalonia-comarques.json</span> (43 comarques,{' '}
                   <span className="font-mono">~275 km</span>), and{' '}
                   <span className="font-mono">israel-municipalities.json</span> (84 cities &amp;
-                  towns, EN/CA/HE, <span className="font-mono">~420 km</span>).
+                  towns, EN/CA/HE, <span className="font-mono">~420 km</span>). Each entry includes
+                  a <span className="font-mono">difficulty</span> rating from{' '}
+                  <span className="font-mono">1</span> (easiest) to{' '}
+                  <span className="font-mono">5</span> (hardest).
                 </dd>
               </div>
             </dl>

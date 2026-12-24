@@ -22,11 +22,30 @@ export function NationDirectory({
 }: NationDirectoryProps) {
   const [query, setQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<string>('All');
+  const [difficultyFilter, setDifficultyFilter] = useState<number | 'All'>('All');
 
   useEffect(() => {
     setRegionFilter('All');
+    setDifficultyFilter('All');
     setQuery('');
   }, [mode]);
+
+  const difficultyTextClass = (level?: number) => {
+    switch (level) {
+      case 1:
+        return 'text-emerald-700';
+      case 2:
+        return 'text-teal-700';
+      case 3:
+        return 'text-amber-700';
+      case 4:
+        return 'text-orange-700';
+      case 5:
+        return 'text-rose-700';
+      default:
+        return 'text-slate-500';
+    }
+  };
 
   const regions = useMemo(() => {
     const set = new Set(countries.map((c) => c.continent));
@@ -40,6 +59,9 @@ export function NationDirectory({
       if (regionFilter !== 'All' && regionFilter !== 'Featured' && country.continent !== regionFilter) {
         return false;
       }
+      if (difficultyFilter !== 'All' && country.difficulty !== difficultyFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         country.name.toLowerCase().includes(q) ||
@@ -50,7 +72,7 @@ export function NationDirectory({
         country.aliases?.some((a) => a.toLowerCase().includes(q))
       );
     });
-  }, [countries, query, regionFilter]);
+  }, [countries, query, regionFilter, difficultyFilter]);
 
   return (
     <section
@@ -120,22 +142,47 @@ export function NationDirectory({
         </div>
       </div>
 
-      {/* Horizontal scrollable filter rail on mobile, wrapping on sm+ */}
-      <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b border-slate-200 bg-slate-50 px-4 py-2.5 sm:flex-wrap sm:px-6">
-        {regions.map((region) => (
-          <button
-            key={region}
-            type="button"
-            onClick={() => setRegionFilter(region)}
-            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-[32px] sm:rounded-md whitespace-nowrap shrink-0 ${
-              regionFilter === region
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {region}
-          </button>
-        ))}
+      {/* Horizontal scrollable filter rails on mobile, wrapping on sm+ */}
+      <div className="space-y-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 sm:px-6">
+        <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap">
+          {regions.map((region) => (
+            <button
+              key={region}
+              type="button"
+              onClick={() => setRegionFilter(region)}
+              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-[32px] sm:rounded-md whitespace-nowrap shrink-0 ${
+                regionFilter === region
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {region}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-200/70 pt-2">
+          <span className="mr-1 text-xs font-medium text-slate-500 whitespace-nowrap">
+            Difficulty:
+          </span>
+          {(['All', 1, 2, 3, 4, 5] as const).map((lvl) => (
+            <button
+              key={String(lvl)}
+              type="button"
+              onClick={() => setDifficultyFilter(lvl)}
+              className={`min-h-[36px] rounded-lg px-2.5 py-1 font-mono text-xs font-medium tabular-nums transition-colors sm:min-h-[28px] sm:rounded-md whitespace-nowrap shrink-0 ${
+                difficultyFilter === lvl
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {lvl === 'All' ? 'All' : `${lvl}/5`}
+            </button>
+          ))}
+          <span className="ml-auto text-[11px] text-slate-400 whitespace-nowrap">
+            1 easiest · 5 hardest
+          </span>
+        </div>
       </div>
 
       {/* Mobile-first card list view */}
@@ -177,6 +224,16 @@ export function NationDirectory({
                   <span className="font-mono">{country.code}</span>
                   <span aria-hidden="true">·</span>
                   <span>{country.continent}</span>
+                  {country.difficulty !== undefined && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span
+                        className={`font-mono font-semibold tabular-nums ${difficultyTextClass(country.difficulty)}`}
+                      >
+                        D{country.difficulty}/5
+                      </span>
+                    </>
+                  )}
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
                     {country.latitude.toFixed(1)}°, {country.longitude.toFixed(1)}°
@@ -217,6 +274,7 @@ export function NationDirectory({
                       ? 'District'
                       : 'Continent'}
               </th>
+              <th className="px-4 py-3 text-center">Difficulty</th>
               <th className="px-4 py-3 text-right">Latitude</th>
               <th className="px-4 py-3 text-right">Longitude</th>
               <th className="px-6 py-3 text-right">Action</th>
@@ -225,7 +283,7 @@ export function NationDirectory({
           <tbody className="divide-y divide-slate-100">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-sm text-slate-500">
+                <td colSpan={7} className="px-6 py-8 text-center text-sm text-slate-500">
                   No {mode === 'catalonia-comarques' ? 'comarques' : mode === 'catalonia' || mode === 'israel-municipalities' ? 'municipalities' : 'nations'} match &ldquo;{query}&rdquo;.
                 </td>
               </tr>
@@ -264,6 +322,11 @@ export function NationDirectory({
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{country.code}</td>
                   <td className="px-4 py-3 text-slate-600">{country.continent}</td>
+                  <td
+                    className={`px-4 py-3 text-center font-mono text-xs font-semibold tabular-nums ${difficultyTextClass(country.difficulty)}`}
+                  >
+                    {country.difficulty !== undefined ? `${country.difficulty}/5` : '—'}
+                  </td>
                   <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-600">
                     {country.latitude.toFixed(4)}°
                   </td>

@@ -30,6 +30,8 @@ export type CardinalDirectionName =
 
 export type GameStatus = 'playing' | 'won' | 'lost';
 
+export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
+
 export interface Country {
   code: string;
   name: string;
@@ -43,6 +45,10 @@ export interface Country {
     [lang: string]: string | undefined;
   };
   featured?: boolean;
+  /**
+   * Difficulty ranking from 1 (easiest / most popular & populous) to 5 (hardest / least known).
+   */
+  difficulty?: DifficultyLevel;
 }
 
 export interface CountryGuesserOptions {
