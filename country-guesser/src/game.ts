@@ -1,7 +1,11 @@
+import defaultCataloniaComarques from './catalonia-comarques.json' with { type: 'json' };
 import defaultCataloniaMunicipalities from './catalonia-municipalities.json' with { type: 'json' };
 import defaultCountries from './countries.json' with { type: 'json' };
+import defaultIsraelMunicipalities from './israel-municipalities.json' with { type: 'json' };
 import {
+  CATALONIA_COMARQUES_MAX_DISTANCE_KM,
   CATALONIA_MAX_DISTANCE_KM,
+  ISRAEL_MAX_DISTANCE_KM,
   calculateDistanceKm,
   calculateProximityPercentage,
   calculateRelativePosition,
@@ -25,7 +29,12 @@ import type {
 } from './types.js';
 
 const SUPPORTED_LANGUAGES: ReadonlySet<Language> = new Set(['en', 'ca', 'he']);
-const SUPPORTED_MODES: ReadonlySet<GameMode> = new Set(['world', 'catalonia']);
+const SUPPORTED_MODES: ReadonlySet<GameMode> = new Set([
+  'world',
+  'catalonia',
+  'catalonia-comarques',
+  'israel-municipalities',
+]);
 
 function normalizeKey(value: string): string {
   return value
@@ -59,7 +68,9 @@ export class CountryGuesser {
   constructor(options: CountryGuesserOptions = {}) {
     this.mode = options.mode ?? 'world';
     if (!SUPPORTED_MODES.has(this.mode)) {
-      throw new Error("mode must be either 'world' or 'catalonia'.");
+      throw new Error(
+        "mode must be 'world', 'catalonia', 'catalonia-comarques', or 'israel-municipalities'.",
+      );
     }
 
     if (options.maxDistanceKm !== undefined) {
@@ -68,13 +79,24 @@ export class CountryGuesser {
       }
       this.maxDistanceKm = options.maxDistanceKm;
     } else {
-      this.maxDistanceKm = this.mode === 'catalonia' ? CATALONIA_MAX_DISTANCE_KM : undefined;
+      this.maxDistanceKm =
+        this.mode === 'catalonia'
+          ? CATALONIA_MAX_DISTANCE_KM
+          : this.mode === 'catalonia-comarques'
+            ? CATALONIA_COMARQUES_MAX_DISTANCE_KM
+            : this.mode === 'israel-municipalities'
+              ? ISRAEL_MAX_DISTANCE_KM
+              : undefined;
     }
 
     const defaultDataset =
       this.mode === 'catalonia'
         ? (defaultCataloniaMunicipalities as Country[])
-        : (defaultCountries as Country[]);
+        : this.mode === 'catalonia-comarques'
+          ? (defaultCataloniaComarques as Country[])
+          : this.mode === 'israel-municipalities'
+            ? (defaultIsraelMunicipalities as Country[])
+            : (defaultCountries as Country[]);
     const dataset = options.countries ?? defaultDataset;
     if (!Array.isArray(dataset) || dataset.length === 0) {
       throw new Error('CountryGuesser requires a non-empty dataset array.');

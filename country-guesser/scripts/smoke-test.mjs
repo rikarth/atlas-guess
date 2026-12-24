@@ -1,18 +1,27 @@
 import assert from 'node:assert/strict';
 import {
   CountryGuesser,
+  cataloniaComarques,
   cataloniaMunicipalities,
   countries,
+  israelMunicipalities,
 } from '../dist/index.js';
 
 // 1. Datasets sanity
 assert.equal(countries.length, 204, 'Expected 204 countries/nations');
 assert.equal(cataloniaMunicipalities.length, 947, 'Expected 947 municipalities of Catalonia');
+assert.equal(cataloniaComarques.length, 43, 'Expected 43 comarques of Catalonia');
+assert.equal(israelMunicipalities.length, 84, 'Expected 84 municipalities of Israel');
 
 const missingCa = countries.filter((c) => !c.translations?.ca?.trim());
 const missingHe = countries.filter((c) => !c.translations?.he?.trim());
 assert.equal(missingCa.length, 0, 'All countries must include Catalan translation');
 assert.equal(missingHe.length, 0, 'All countries must include Hebrew translation');
+
+const missingIlCa = israelMunicipalities.filter((c) => !c.translations?.ca?.trim());
+const missingIlHe = israelMunicipalities.filter((c) => !c.translations?.he?.trim());
+assert.equal(missingIlCa.length, 0, 'All Israel municipalities must include Catalan translation');
+assert.equal(missingIlHe.length, 0, 'All Israel municipalities must include Hebrew translation');
 
 // 2. World mode + events + win + maxGuessTries locking
 const worldEvents = [];
@@ -82,11 +91,46 @@ const catWin = catGame.guess('Girona');
 assert.equal(catWin.isCorrect, true);
 assert.equal(catWin.proximityPercentage, 100);
 
-// 6. Validation errors
+// 6. Catalonia comarques mode
+const comGame = new CountryGuesser({
+  mode: 'catalonia-comarques',
+  targetCountry: 'Gironès',
+  language: 'ca',
+  maxGuessTries: 5,
+});
+assert.equal(comGame.getMode(), 'catalonia-comarques');
+const comGuess1 = comGame.guess('el Barcelonès');
+assert.equal(comGuess1.guessedCountry.name, 'Barcelonès');
+assert.ok(comGuess1.relativePosition.description.includes('La comarca objectiu'));
+assert.ok(comGuess1.proximityPercentage > 55 && comGuess1.proximityPercentage < 85);
+const comWin = comGame.guess('Val d\'Aran');
+assert.equal(comWin.guessedCountry.name, 'Aran');
+assert.equal(comGame.guess('Gironès').isCorrect, true);
+
+// 7. Israel municipalities mode
+const ilGame = new CountryGuesser({
+  mode: 'israel-municipalities',
+  targetCountry: 'חיפה',
+  language: 'he',
+  maxGuessTries: 5,
+});
+assert.equal(ilGame.getMode(), 'israel-municipalities');
+assert.equal(ilGame.getTargetCountry().name, 'Haifa');
+const ilGuess1 = ilGame.guess('Tel Aviv');
+assert.equal(ilGuess1.guessedDisplayName, 'תל אביב-יפו');
+assert.ok(ilGuess1.distance > 75 && ilGuess1.distance < 100);
+assert.ok(ilGuess1.proximityPercentage > 70 && ilGuess1.proximityPercentage < 88);
+assert.ok(ilGuess1.relativePosition.description.includes('היישוב המבוקש'));
+const ilGuess2 = ilGame.guess('אילת');
+assert.ok(ilGuess2.distance > 300);
+assert.ok(ilGuess2.proximityPercentage < 30);
+assert.equal(ilGame.guess('Haifa').isCorrect, true);
+
+// 8. Validation errors
 assert.throws(() => new CountryGuesser({ language: 'fr' }));
 assert.throws(() => new CountryGuesser({ mode: 'mars' }));
 assert.throws(() => new CountryGuesser({ maxGuessTries: 0 }));
 
 console.log(
-  `Smoke tests passed (${countries.length} countries/nations, ${cataloniaMunicipalities.length} Catalonia municipalities).`,
+  `Smoke tests passed (${countries.length} countries/nations, ${cataloniaMunicipalities.length} Cat. municipalities, ${cataloniaComarques.length} Cat. comarques, ${israelMunicipalities.length} Israel municipalities).`,
 );

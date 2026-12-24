@@ -12,6 +12,8 @@ const EARTH_RADIUS_KM = 6371;
 const KM_TO_MILES = 0.621371192237334;
 const MAX_EARTH_SURFACE_DISTANCE_KM = Math.PI * EARTH_RADIUS_KM; // ~20,015.09 km
 export const CATALONIA_MAX_DISTANCE_KM = 312; // ~311.6 km Portbou <-> la Sénia
+export const CATALONIA_COMARQUES_MAX_DISTANCE_KM = 275; // ~273.9 km Alt Empordà <-> Montsià
+export const ISRAEL_MAX_DISTANCE_KM = 420; // ~418.1 km Eilat <-> Metula
 
 const COMPASS_SECTORS: Array<{
   code: CardinalDirection;
@@ -155,13 +157,19 @@ export function calculateRelativePosition(
   const sectorIndex = Math.round(bearing / 45) % 8;
   const sector = COMPASS_SECTORS[sectorIndex];
 
-  const isCatalonia = mode === 'catalonia';
+  const subject =
+    mode === 'catalonia-comarques'
+      ? { en: 'Target comarca', ca: 'La comarca objectiu', he: 'המחוז המבוקש נמצא' }
+      : mode === 'catalonia' || mode === 'israel-municipalities'
+        ? { en: 'Target municipality', ca: 'El municipi objectiu', he: 'היישוב המבוקש נמצא' }
+        : { en: 'Target country', ca: 'El país objectiu', he: 'מדינת היעד נמצאת' };
+
   const description =
     language === 'ca'
-      ? `${isCatalonia ? 'El municipi objectiu' : 'El país objectiu'} és ${sector.phrases.ca} ${formatCatalanOf(guessedName)}`
+      ? `${subject.ca} és ${sector.phrases.ca} ${formatCatalanOf(guessedName)}`
       : language === 'he'
-        ? `${isCatalonia ? 'היישוב המבוקש נמצא' : 'מדינת היעד נמצאת'} ${sector.phrases.he} ל${guessedName}`
-        : `${isCatalonia ? 'Target municipality' : 'Target country'} is ${sector.name} of ${guessedName}`;
+        ? `${subject.he} ${sector.phrases.he} ל${guessedName}`
+        : `${subject.en} is ${sector.name} of ${guessedName}`;
 
   return {
     direction: sector.code,

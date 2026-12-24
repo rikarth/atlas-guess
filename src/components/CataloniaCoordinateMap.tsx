@@ -20,6 +20,7 @@ interface CataloniaCoordinateMapProps {
   status: GameStatus;
   revealTarget: boolean;
   language?: Language;
+  variant?: 'municipalities' | 'comarques';
 }
 
 function getMarkerColors(proximity: number, isCorrect: boolean): { fill: string; ring: string } {
@@ -84,6 +85,7 @@ export function CataloniaCoordinateMap({
   status,
   revealTarget,
   language = 'ca',
+  variant = 'municipalities',
 }: CataloniaCoordinateMapProps) {
   const attemptByCode = new Map<string, GuessResult>();
   for (const attempt of attempts) {
@@ -127,11 +129,17 @@ export function CataloniaCoordinateMap({
           </span>
           <span>
             {municipalities.length}{' '}
-            {language === 'ca'
-              ? 'municipis situats'
-              : language === 'he'
-                ? 'יישובים מסומנים'
-                : 'plotted municipalities'}
+            {variant === 'comarques'
+              ? language === 'ca'
+                ? 'comarques situades'
+                : language === 'he'
+                  ? 'מחוזות מסומנים'
+                  : 'plotted comarques'
+              : language === 'ca'
+                ? 'municipis situats'
+                : language === 'he'
+                  ? 'יישובים מסומנים'
+                  : 'plotted municipalities'}
           </span>
         </div>
         <div className="text-xs text-slate-500 md:hidden">
@@ -339,9 +347,9 @@ export function CataloniaCoordinateMap({
                     key={muni.code}
                     cx={x}
                     cy={y}
-                    r={1.45}
+                    r={variant === 'comarques' ? 2.6 : 1.45}
                     fill="#4E6275"
-                    fillOpacity={0.48}
+                    fillOpacity={variant === 'comarques' ? 0.6 : 0.48}
                   />
                 );
               })}

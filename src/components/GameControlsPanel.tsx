@@ -56,7 +56,14 @@ export function GameControlsPanel({
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const featuredNations = countries.filter((c) => c.featured);
 
-  const summaryLabel = `${mode === 'catalonia' ? 'Catalunya' : 'World'} · ${
+  const modeShortLabel: Record<GameMode, string> = {
+    world: 'World',
+    catalonia: 'Cat. Towns',
+    'catalonia-comarques': 'Comarques',
+    'israel-municipalities': 'Israel',
+  };
+
+  const summaryLabel = `${modeShortLabel[mode]} · ${
     targetMode === 'random' ? 'Random' : selectedTargetCode
   } · ${
     limitMode === 'unlimited' ? 'Unlimited' : `${maxTriesInput} ${maxTriesInput === 1 ? 'try' : 'tries'}`
@@ -144,42 +151,45 @@ export function GameControlsPanel({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-2 border-b border-slate-100 pb-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="text-xs font-semibold text-slate-700">
             Dataset Mode (<span className="font-mono font-normal">mode</span>)
           </div>
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:w-80 md:rounded-lg">
-            <button
-              type="button"
-              onClick={() => onModeChange('world')}
-              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
-                mode === 'world'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              World Nations
-            </button>
-            <button
-              type="button"
-              onClick={() => onModeChange('catalonia')}
-              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
-                mode === 'catalonia'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Municipis de Catalunya
-            </button>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-4 sm:w-auto md:rounded-lg">
+            {(
+              [
+                { id: 'world', label: 'World' },
+                { id: 'catalonia', label: 'Cat. Municipis' },
+                { id: 'catalonia-comarques', label: 'Comarques' },
+                { id: 'israel-municipalities', label: 'Israel' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onModeChange(opt.id)}
+                className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap shrink-0 ${
+                  mode === opt.id
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {/* Target Country / Municipality Option */}
+          {/* Target Country / Municipality / Comarca Option */}
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              {mode === 'catalonia' ? 'Target Municipality' : 'Target Country'} (
-              <span className="font-mono font-normal">targetCountry</span>)
+              {mode === 'catalonia-comarques'
+                ? 'Target Comarca'
+                : mode === 'catalonia' || mode === 'israel-municipalities'
+                  ? 'Target Municipality'
+                  : 'Target Country'}{' '}
+              (<span className="font-mono font-normal">targetCountry</span>)
             </label>
             <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 md:rounded-lg">
               <button
@@ -191,7 +201,11 @@ export function GameControlsPanel({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {mode === 'catalonia' ? 'Random Town' : 'Random Nation'}
+                {mode === 'catalonia-comarques'
+                  ? 'Random Comarca'
+                  : mode === 'catalonia' || mode === 'israel-municipalities'
+                    ? 'Random Town'
+                    : 'Random Nation'}
               </button>
               <button
                 type="button"
@@ -216,7 +230,13 @@ export function GameControlsPanel({
                 >
                   <optgroup
                     label={
-                      mode === 'catalonia' ? 'Capitals & Major Cities' : 'Featured Nations'
+                      mode === 'catalonia-comarques'
+                        ? 'Major Comarques'
+                        : mode === 'catalonia'
+                          ? 'Capitals & Major Cities'
+                          : mode === 'israel-municipalities'
+                            ? 'Major Cities & Towns'
+                            : 'Featured Nations'
                     }
                   >
                     {featuredNations.map((c) => (
@@ -227,7 +247,11 @@ export function GameControlsPanel({
                   </optgroup>
                   <optgroup
                     label={
-                      mode === 'catalonia' ? 'All Municipalities' : 'All Countries & Nations'
+                      mode === 'catalonia-comarques'
+                        ? 'All Comarques'
+                        : mode === 'catalonia' || mode === 'israel-municipalities'
+                          ? 'All Municipalities'
+                          : 'All Countries & Nations'
                     }
                   >
                     {countries.map((c) => (
@@ -240,9 +264,13 @@ export function GameControlsPanel({
               </div>
             ) : (
               <p className="mt-2.5 text-xs text-slate-500">
-                {mode === 'catalonia'
-                  ? `Randomly chosen from all ${countries.length} municipalities of Catalonia.`
-                  : `Omitted from options — randomly chosen from all ${countries.length} countries & nations.`}
+                {mode === 'catalonia-comarques'
+                  ? `Randomly chosen from all ${countries.length} official comarques of Catalonia.`
+                  : mode === 'catalonia'
+                    ? `Randomly chosen from all ${countries.length} municipalities of Catalonia.`
+                    : mode === 'israel-municipalities'
+                      ? `Randomly chosen from ${countries.length} well-known cities & towns of Israel.`
+                      : `Omitted from options — randomly chosen from all ${countries.length} countries & nations.`}
               </p>
             )}
           </div>

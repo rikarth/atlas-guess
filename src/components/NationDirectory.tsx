@@ -60,15 +60,29 @@ export function NationDirectory({
       <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6">
         <div>
           <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
-            {mode === 'catalonia'
-              ? 'Municipis de Catalunya Directory'
-              : 'Countries & Nations Directory'}
+            {mode === 'catalonia-comarques'
+              ? 'Comarques de Catalunya Directory'
+              : mode === 'catalonia'
+                ? 'Municipis de Catalunya Directory'
+                : mode === 'israel-municipalities'
+                  ? 'Israel Municipalities Directory'
+                  : 'Countries & Nations Directory'}
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            {mode === 'catalonia' ? (
+            {mode === 'catalonia-comarques' ? (
+              <>
+                Bundled <span className="font-mono">catalonia-comarques.json</span> dataset (
+                {countries.length} official comarques with vegueria and centroid coordinates)
+              </>
+            ) : mode === 'catalonia' ? (
               <>
                 Bundled <span className="font-mono">catalonia-municipalities.json</span> dataset (
                 {countries.length} official municipalities with comarca and coordinates)
+              </>
+            ) : mode === 'israel-municipalities' ? (
+              <>
+                Bundled <span className="font-mono">israel-municipalities.json</span> dataset (
+                {countries.length} well-known cities &amp; towns with district and EN/CA/HE names)
               </>
             ) : (
               <>
@@ -86,12 +100,20 @@ export function NationDirectory({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
-              mode === 'catalonia'
-                ? 'Filter by town, comarca, or code...'
-                : 'Filter by name, code, or alias...'
+              mode === 'catalonia-comarques'
+                ? 'Filter by comarca, vegueria, or code...'
+                : mode === 'catalonia'
+                  ? 'Filter by town, comarca, or code...'
+                  : mode === 'israel-municipalities'
+                    ? 'Filter by city, district, or code...'
+                    : 'Filter by name, code, or alias...'
             }
             aria-label={
-              mode === 'catalonia' ? 'Filter municipalities directory' : 'Filter nations directory'
+              mode === 'catalonia-comarques'
+                ? 'Filter comarques directory'
+                : mode === 'catalonia' || mode === 'israel-municipalities'
+                  ? 'Filter municipalities directory'
+                  : 'Filter nations directory'
             }
             className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-3 pl-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none sm:min-h-[40px] sm:rounded-lg sm:text-sm"
           />
@@ -120,7 +142,7 @@ export function NationDirectory({
       <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto md:hidden">
         {filtered.length === 0 ? (
           <div className="px-4 py-8 text-center text-sm text-slate-500">
-            No nations match &ldquo;{query}&rdquo;.
+            No {mode === 'catalonia-comarques' ? 'comarques' : mode === 'catalonia' || mode === 'israel-municipalities' ? 'municipalities' : 'nations'} match &ldquo;{query}&rdquo;.
           </div>
         ) : (
           filtered.map((country) => (
@@ -178,9 +200,23 @@ export function NationDirectory({
         <table className="w-full border-collapse text-left text-sm">
           <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600">
             <tr className="border-b border-slate-200">
-              <th className="px-6 py-3">{mode === 'catalonia' ? 'Municipality' : 'Nation'}</th>
+              <th className="px-6 py-3">
+                {mode === 'catalonia-comarques'
+                  ? 'Comarca'
+                  : mode === 'catalonia' || mode === 'israel-municipalities'
+                    ? 'Municipality'
+                    : 'Nation'}
+              </th>
               <th className="px-4 py-3">Code</th>
-              <th className="px-4 py-3">{mode === 'catalonia' ? 'Comarca' : 'Continent'}</th>
+              <th className="px-4 py-3">
+                {mode === 'catalonia-comarques'
+                  ? 'Vegueria'
+                  : mode === 'catalonia'
+                    ? 'Comarca'
+                    : mode === 'israel-municipalities'
+                      ? 'District'
+                      : 'Continent'}
+              </th>
               <th className="px-4 py-3 text-right">Latitude</th>
               <th className="px-4 py-3 text-right">Longitude</th>
               <th className="px-6 py-3 text-right">Action</th>
@@ -190,7 +226,7 @@ export function NationDirectory({
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-8 text-center text-sm text-slate-500">
-                  No nations match &ldquo;{query}&rdquo;.
+                  No {mode === 'catalonia-comarques' ? 'comarques' : mode === 'catalonia' || mode === 'israel-municipalities' ? 'municipalities' : 'nations'} match &ldquo;{query}&rdquo;.
                 </td>
               </tr>
             ) : (

@@ -47,8 +47,8 @@ game.guess('סקוטלנד');
   - `maxGuessTries?: number` — Max guesses allowed. Unlimited if omitted.
   - `unit?: 'km' | 'miles'` — Distance unit (defaults to `'km'`).
   - `language?: 'en' | 'ca' | 'he'` — Output language for display names and compass descriptions (defaults to `'en'`).
-  - `mode?: 'world' | 'catalonia'` — Selects the world countries/nations dataset (204 entries) or the official municipalities of Catalonia dataset (947 entries).
-  - `maxDistanceKm?: number` — Optional distance scale for proximity percentage (defaults to Earth's half-circumference in `'world'` mode and `312` km in `'catalonia'` mode).
+  - `mode?: 'world' | 'catalonia' | 'catalonia-comarques' | 'israel-municipalities'` — Selects the world countries/nations dataset (204), Catalonia municipalities (947), Catalonia comarques (43), or well-known Israeli cities & towns (84).
+  - `maxDistanceKm?: number` — Optional distance scale for proximity percentage (defaults to Earth's half-circumference in `'world'`, `312` km in `'catalonia'`, `275` km in `'catalonia-comarques'`, and `420` km in `'israel-municipalities'`).
   - `countries?: Country[]` — Optional custom dataset overriding the selected mode.
 - `game.guess(countryNameOrCode)` — Evaluates a guess, emits `'guess'` (and `'win'` or `'lose'`), and returns `GuessResult`.
 - `game.on(event, listener)` / `once(event, listener)` / `off(event, listener)` — Subscribe to `'guess'`, `'win'`, and `'lose'` events.
@@ -58,21 +58,22 @@ game.guess('סקוטלנד');
 - `game.getCountryName(country, language?)` — Return the localized display name for any entry.
 - `countries` — Exported array from `countries.json` with `translations: { ca, he }`.
 - `cataloniaMunicipalities` — Exported array of all 947 official municipalities of Catalonia from `catalonia-municipalities.json`.
+- `cataloniaComarques` — Exported array of all 43 official comarques of Catalonia from `catalonia-comarques.json`.
+- `israelMunicipalities` — Exported array of 84 well-known Israeli cities and towns from `israel-municipalities.json` with `translations: { ca, he }`.
 
-## Catalonia Municipalities Mode
+## Catalonia & Israel Modes
 
 ```ts
 import { CountryGuesser } from 'country-guesser';
 
-const game = new CountryGuesser({
-  mode: 'catalonia',
-  targetCountry: 'Girona', // omit for a random municipality
-  maxGuessTries: 6,        // omit for unlimited tries
-  language: 'ca',          // 'en' | 'ca' | 'he'
-});
+// Catalonia municipalities (947)
+const towns = new CountryGuesser({ mode: 'catalonia', language: 'ca' });
 
-const result = game.guess('Barcelona');
-// -> { distance: 85.8, unit: 'km', proximityPercentage: 72.5, ... }
+// Catalonia comarques (43)
+const comarques = new CountryGuesser({ mode: 'catalonia-comarques', language: 'ca' });
+
+// Israel municipalities (84 well-known cities & towns)
+const israel = new CountryGuesser({ mode: 'israel-municipalities', language: 'he' });
 ```
 
 ## Direct Dataset Imports
@@ -80,6 +81,8 @@ const result = game.guess('Barcelona');
 ```ts
 import countries from 'country-guesser/countries.json' with { type: 'json' };
 import municipalities from 'country-guesser/catalonia-municipalities.json' with { type: 'json' };
+import comarques from 'country-guesser/catalonia-comarques.json' with { type: 'json' };
+import israelCities from 'country-guesser/israel-municipalities.json' with { type: 'json' };
 ```
 
 ## Publishing to npm

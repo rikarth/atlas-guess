@@ -2,7 +2,11 @@ export type DistanceUnit = 'km' | 'miles';
 
 export type Language = 'en' | 'ca' | 'he';
 
-export type GameMode = 'world' | 'catalonia';
+export type GameMode =
+  | 'world'
+  | 'catalonia'
+  | 'catalonia-comarques'
+  | 'israel-municipalities';
 
 export type CardinalDirection =
   | 'N'
@@ -62,11 +66,17 @@ export interface CountryGuesserOptions {
    */
   language?: Language;
   /**
-   * Game dataset mode: 'world' (default, countries & nations) or 'catalonia' (947 municipalities of Catalonia).
+   * Game dataset mode:
+   * - 'world' (default): 204 countries & nations
+   * - 'catalonia': 947 official municipalities of Catalonia
+   * - 'catalonia-comarques': 43 official comarques of Catalonia
+   * - 'israel-municipalities': 84 well-known cities & towns of Israel
    */
   mode?: GameMode;
   /**
-   * Optional maximum distance in km used to scale proximity percentage (defaults to Earth's half-circumference in 'world' mode, and ~312 km in 'catalonia' mode).
+   * Optional maximum distance in km used to scale proximity percentage
+   * (defaults to Earth's half-circumference in 'world', ~312 km in 'catalonia',
+   * ~275 km in 'catalonia-comarques', and ~420 km in 'israel-municipalities').
    */
   maxDistanceKm?: number;
   /**

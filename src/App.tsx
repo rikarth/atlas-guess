@@ -19,9 +19,11 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CountryGuesser,
+  cataloniaComarques,
   cataloniaMunicipalities,
   countries,
   getLocalizedCountryName,
+  israelMunicipalities,
   type CardinalDirection,
   type DistanceUnit,
   type GameMode,
@@ -33,6 +35,7 @@ import { CataloniaCoordinateMap } from './components/CataloniaCoordinateMap.tsx'
 import { CompassRose } from './components/CompassRose.tsx';
 import { EventStreamPanel, type LoggedGameEvent } from './components/EventStreamPanel.tsx';
 import { GameControlsPanel } from './components/GameControlsPanel.tsx';
+import { IsraelCoordinateMap } from './components/IsraelCoordinateMap.tsx';
 import { LibraryApiDocs } from './components/LibraryApiDocs.tsx';
 import { NationDirectory } from './components/NationDirectory.tsx';
 import { WorldCoordinateMap } from './components/WorldCoordinateMap.tsx';
@@ -72,10 +75,12 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [revealTarget, setRevealTarget] = useState<boolean>(false);
 
-  const activeDataset = useMemo(
-    () => (gameMode === 'catalonia' ? cataloniaMunicipalities : countries),
-    [gameMode],
-  );
+  const activeDataset = useMemo(() => {
+    if (gameMode === 'catalonia') return cataloniaMunicipalities;
+    if (gameMode === 'catalonia-comarques') return cataloniaComarques;
+    if (gameMode === 'israel-municipalities') return israelMunicipalities;
+    return countries;
+  }, [gameMode]);
 
   const gameRef = useRef<CountryGuesser | null>(null);
   const [attempts, setAttempts] = useState<GuessResult[]>([]);
@@ -244,7 +249,14 @@ export default function App() {
 
   const handleModeChange = (nextGameMode: GameMode) => {
     if (nextGameMode === gameMode) return;
-    const defaultTarget = nextGameMode === 'catalonia' ? 'Barcelona' : 'Scotland';
+    const defaultTarget =
+      nextGameMode === 'catalonia'
+        ? 'Barcelona'
+        : nextGameMode === 'catalonia-comarques'
+          ? 'Barcelonès'
+          : nextGameMode === 'israel-municipalities'
+            ? 'Jerusalem'
+            : 'Scotland';
     setGameMode(nextGameMode);
     setSelectedTargetName(defaultTarget);
     startNewRound({
@@ -414,18 +426,40 @@ export default function App() {
         <section id="play-arena" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
           <div className="max-w-2xl">
             <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl [text-wrap:balance]">
-              {gameMode === 'catalonia'
-                ? 'Troba el municipi misteriós de Catalunya'
-                : 'Pinpoint the mystery nation by distance and bearing'}
+              {gameMode === 'catalonia-comarques'
+                ? 'Troba la comarca misteriosa de Catalunya'
+                : gameMode === 'catalonia'
+                  ? 'Troba el municipi misteriós de Catalunya'
+                  : gameMode === 'israel-municipalities'
+                    ? 'Pinpoint the mystery city or town in Israel'
+                    : 'Pinpoint the mystery nation by distance and bearing'}
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:mt-2">
-              {gameMode === 'catalonia' ? (
+              {gameMode === 'catalonia-comarques' ? (
+                <>
+                  Playing with all{' '}
+                  <strong className="font-semibold text-slate-800">
+                    {cataloniaComarques.length} official comarques
+                  </strong>{' '}
+                  of Catalonia (including Moianès and Lluçanès), scaled distance proximity, and an
+                  illustrated Catalan atlas.
+                </>
+              ) : gameMode === 'catalonia' ? (
                 <>
                   Playing with all{' '}
                   <strong className="font-semibold text-slate-800">
                     {cataloniaMunicipalities.length} official municipalities
                   </strong>{' '}
                   of Catalonia, scaled distance proximity, and an illustrated comarca atlas.
+                </>
+              ) : gameMode === 'israel-municipalities' ? (
+                <>
+                  Playing with{' '}
+                  <strong className="font-semibold text-slate-800">
+                    {israelMunicipalities.length} well-known cities &amp; towns
+                  </strong>{' '}
+                  across Israel with EN/CA/HE translations, scaled distance proximity, and an
+                  illustrated map.
                 </>
               ) : (
                 <>
@@ -442,30 +476,37 @@ export default function App() {
             <div
               role="group"
               aria-label="Game mode"
-              className="inline-grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 md:rounded-lg"
+              className="grid w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:inline-grid sm:w-auto sm:grid-cols-4 md:rounded-lg"
             >
-              <button
-                type="button"
-                onClick={() => handleModeChange('world')}
-                className={`min-h-[38px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
-                  gameMode === 'world'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                World
-              </button>
-              <button
-                type="button"
-                onClick={() => handleModeChange('catalonia')}
-                className={`min-h-[38px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap ${
-                  gameMode === 'catalonia'
-                    ? 'bg-blue-700 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Catalunya
-              </button>
+              {(
+                [
+                  { id: 'world', label: 'World', activeClass: 'bg-slate-900 text-white' },
+                  { id: 'catalonia', label: 'Municipis', activeClass: 'bg-blue-700 text-white' },
+                  {
+                    id: 'catalonia-comarques',
+                    label: 'Comarques',
+                    activeClass: 'bg-teal-700 text-white',
+                  },
+                  {
+                    id: 'israel-municipalities',
+                    label: 'Israel',
+                    activeClass: 'bg-sky-700 text-white',
+                  },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleModeChange(opt.id)}
+                  className={`min-h-[38px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors md:min-h-[32px] md:rounded-md whitespace-nowrap shrink-0 ${
+                    gameMode === opt.id
+                      ? opt.activeClass
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
@@ -553,7 +594,12 @@ export default function App() {
                         ) : (
                           <>
                             Out of tries — the target{' '}
-                            {gameMode === 'catalonia' ? 'municipality' : 'nation'} was{' '}
+                            {gameMode === 'catalonia-comarques'
+                              ? 'comarca'
+                              : gameMode === 'catalonia' || gameMode === 'israel-municipalities'
+                                ? 'municipality'
+                                : 'nation'}{' '}
+                            was{' '}
                             <span dir={language === 'he' ? 'rtl' : 'ltr'}>
                               {getLocalizedCountryName(targetCountry, language)}
                             </span>
@@ -583,9 +629,13 @@ export default function App() {
                   htmlFor="country-guess-input"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  {gameMode === 'catalonia'
-                    ? 'Guess a Municipality of Catalonia'
-                    : 'Guess a Country or Nation'}
+                  {gameMode === 'catalonia-comarques'
+                    ? 'Guess a Comarca of Catalonia'
+                    : gameMode === 'catalonia'
+                      ? 'Guess a Municipality of Catalonia'
+                      : gameMode === 'israel-municipalities'
+                        ? 'Guess a City or Town of Israel'
+                        : 'Guess a Country or Nation'}
                 </label>
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                   <div className="relative flex-1">
@@ -605,13 +655,21 @@ export default function App() {
                       dir={language === 'he' ? 'rtl' : 'ltr'}
                       placeholder={
                         status === 'playing'
-                          ? gameMode === 'catalonia'
-                            ? 'Escriu un municipi (ex. Vic, Girona, Reus)...'
-                            : language === 'ca'
-                              ? 'Escriu un país o nació (ex. Escòcia, Japó)...'
-                              : language === 'he'
-                                ? 'הקלד מדינה או אומה (למשל סקוטלנד, יפן)...'
-                                : 'Type country or nation (e.g. Scotland, Japan)...'
+                          ? gameMode === 'catalonia-comarques'
+                            ? 'Escriu una comarca (ex. Osona, Segrià, Gironès)...'
+                            : gameMode === 'catalonia'
+                              ? 'Escriu un municipi (ex. Vic, Girona, Reus)...'
+                              : gameMode === 'israel-municipalities'
+                                ? language === 'he'
+                                  ? 'הקלד עיר או יישוב (למשל חיפה, אילת, באר שבע)...'
+                                  : language === 'ca'
+                                    ? 'Escriu una ciutat o poble (ex. Haifa, Eilat, Nazareth)...'
+                                    : 'Type city or town (e.g. Haifa, Eilat, Beer Sheva)...'
+                                : language === 'ca'
+                                  ? 'Escriu un país o nació (ex. Escòcia, Japó)...'
+                                  : language === 'he'
+                                    ? 'הקלד מדינה או אומה (למשל סקוטלנד, יפן)...'
+                                    : 'Type country or nation (e.g. Scotland, Japan)...'
                           : 'Round complete — tap Play Again'
                       }
                       autoComplete="off"
@@ -623,9 +681,13 @@ export default function App() {
                       <ul
                         role="listbox"
                         aria-label={
-                          gameMode === 'catalonia'
-                            ? 'Matching municipalities of Catalonia'
-                            : 'Matching countries and nations'
+                          gameMode === 'catalonia-comarques'
+                            ? 'Matching comarques of Catalonia'
+                            : gameMode === 'catalonia'
+                              ? 'Matching municipalities of Catalonia'
+                              : gameMode === 'israel-municipalities'
+                                ? 'Matching cities and towns of Israel'
+                                : 'Matching countries and nations'
                         }
                         className="absolute right-0 left-0 z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg sm:max-h-64 sm:rounded-lg"
                       >
@@ -647,9 +709,15 @@ export default function App() {
                               >
                                 <span className="truncate font-medium">
                                   <span dir={language === 'he' ? 'rtl' : 'ltr'}>{displayName}</span>
-                                  {gameMode === 'catalonia' ? (
+                                  {gameMode === 'catalonia' || gameMode === 'catalonia-comarques' ? (
                                     <span className="ml-2 text-xs font-normal text-slate-400">
                                       {item.continent}
+                                    </span>
+                                  ) : gameMode === 'israel-municipalities' ? (
+                                    <span className="ml-2 text-xs font-normal text-slate-400">
+                                      {language !== 'en' && displayName !== item.name
+                                        ? `${item.name} · ${item.continent}`
+                                        : item.continent}
                                     </span>
                                   ) : (
                                     language !== 'en' && (
@@ -693,9 +761,13 @@ export default function App() {
                 {/* Quick-test featured nations bar (scrollable rail on mobile) */}
                 <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 text-xs text-slate-500 sm:flex-wrap sm:overflow-visible">
                   <span className="shrink-0">Quick:</span>
-                  {(gameMode === 'catalonia'
-                    ? ['Barcelona', 'Girona', 'Lleida', 'Tarragona', 'Reus']
-                    : ['Scotland', 'Wales', 'Catalonia', 'Euskal Herria']
+                  {(gameMode === 'catalonia-comarques'
+                    ? ['Barcelonès', 'Gironès', 'Segrià', 'Tarragonès', 'Osona']
+                    : gameMode === 'catalonia'
+                      ? ['Barcelona', 'Girona', 'Lleida', 'Tarragona', 'Reus']
+                      : gameMode === 'israel-municipalities'
+                        ? ['Jerusalem', 'Tel Aviv-Yafo', 'Haifa', 'Beer Sheva', 'Eilat']
+                        : ['Scotland', 'Wales', 'Catalonia', 'Euskal Herria']
                   ).map((itemName) => {
                     const entry = activeDataset.find((c) => c.name === itemName);
                     const label = entry ? getLocalizedCountryName(entry, language) : itemName;
@@ -726,10 +798,30 @@ export default function App() {
               </div>
             </div>
 
-            {/* Coordinate Atlas (switches between World and Catalonia with matching manga style) */}
+            {/* Coordinate Atlas (switches between World, Catalonia, and Israel with matching manga style) */}
             {gameMode === 'catalonia' ? (
               <CataloniaCoordinateMap
                 municipalities={cataloniaMunicipalities}
+                variant="municipalities"
+                attempts={attempts}
+                targetCountry={targetCountry}
+                status={status}
+                revealTarget={revealTarget}
+                language={language}
+              />
+            ) : gameMode === 'catalonia-comarques' ? (
+              <CataloniaCoordinateMap
+                municipalities={cataloniaComarques}
+                variant="comarques"
+                attempts={attempts}
+                targetCountry={targetCountry}
+                status={status}
+                revealTarget={revealTarget}
+                language={language}
+              />
+            ) : gameMode === 'israel-municipalities' ? (
+              <IsraelCoordinateMap
+                municipalities={israelMunicipalities}
                 attempts={attempts}
                 targetCountry={targetCountry}
                 status={status}
@@ -829,7 +921,11 @@ export default function App() {
                         <tr className="border-b border-slate-200">
                           <th className="px-5 py-2.5">#</th>
                           <th className="px-4 py-2.5">
-                            {gameMode === 'catalonia' ? 'Municipality' : 'Nation'}
+                            {gameMode === 'catalonia-comarques'
+                              ? 'Comarca'
+                              : gameMode === 'catalonia' || gameMode === 'israel-municipalities'
+                                ? 'Municipality'
+                                : 'Nation'}
                           </th>
                           <th className="px-4 py-2.5 text-right">Distance</th>
                           <th className="px-4 py-2.5">Direction to Target</th>
